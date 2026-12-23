@@ -1,0 +1,261 @@
+/* ─── Reset & base ─────────────────────────────────────────────────────────── */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  background: linear-gradient(160deg, #1a7a4a 0%, #0d5c38 100%);
+  min-height: 100vh;
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  padding: 12px 8px 24px;
+  font-family: 'Arial Rounded MT Bold', 'Arial Black', Arial, sans-serif;
+}
+
+/* ─── Game container ────────────────────────────────────────────────────────── */
+#game {
+  background: #fff9f0;
+  border-radius: 22px;
+  padding: 14px 14px 18px;
+  width: 100%;
+  max-width: 480px;
+  box-shadow: 0 10px 36px rgba(0, 0, 0, 0.35);
+}
+
+/* ─── Header ────────────────────────────────────────────────────────────────── */
+header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 10px;
+}
+
+h1 {
+  font-size: 1.5em;
+  color: #2c5f2e;
+  letter-spacing: -0.3px;
+}
+
+#score-bar {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.9em;
+  color: #555;
+}
+
+.score-badge {
+  background: #ff9f43;
+  color: white;
+  padding: 3px 14px;
+  border-radius: 20px;
+  font-weight: bold;
+  font-size: 1em;
+  min-width: 36px;
+  text-align: center;
+}
+
+/* ─── Message box ───────────────────────────────────────────────────────────── */
+#message-box {
+  border-radius: 14px;
+  padding: 10px 14px;
+  margin-bottom: 10px;
+  text-align: center;
+  font-size: 0.95em;
+  font-weight: bold;
+  line-height: 1.4;
+  transition: background 0.25s, border-color 0.25s;
+}
+
+#message-box.info {
+  background: #e8f4fd;
+  color: #1155cc;
+  border: 2px solid #93c5fd;
+}
+
+#message-box.success {
+  background: #edfcf2;
+  color: #1a7a4a;
+  border: 2px solid #86efac;
+}
+
+#message-box.error {
+  background: #fdecea;
+  color: #b71c1c;
+  border: 2px solid #fca5a5;
+}
+
+/* ─── Field SVG ──────────────────────────────────────────────────────────────── */
+#field-container {
+  border-radius: 14px;
+  overflow: hidden;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.22);
+  margin-bottom: 12px;
+  touch-action: manipulation;
+}
+
+#field-svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+/* ─── Player circles (SVG elements styled via CSS) ──────────────────────────── */
+.player-group {
+  cursor: pointer;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.player-hit-area {
+  fill: transparent;
+}
+
+.player-circle {
+  fill: #ff9f43;
+  stroke: #d4782a;
+  stroke-width: 2.5;
+  transition: fill 0.2s, stroke 0.2s;
+  filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.3));
+}
+
+.player-label {
+  fill: white;
+  font-family: 'Arial Rounded MT Bold', 'Arial Black', Arial, sans-serif;
+  font-size: 11px;
+  font-weight: bold;
+  pointer-events: none;
+  user-select: none;
+}
+
+/* Hover / active state */
+.player-group:hover .player-circle,
+.player-group:active .player-circle {
+  fill: #ffb74d;
+  stroke: #e67e22;
+}
+
+/* Correct fielder – turn green */
+.player-group.correct .player-circle {
+  fill: #27ae60;
+  stroke: #1e8449;
+}
+
+/* Disabled during throw phase */
+.player-group.disabled {
+  pointer-events: none;
+  opacity: 0.65;
+}
+
+/* Wrong selection – red flash + shake */
+.player-group.wrong .player-circle {
+  fill: #e74c3c;
+  stroke: #c0392b;
+  animation: shake 0.42s ease;
+}
+
+@keyframes shake {
+  0%, 100% { transform: translateX(0); }
+  20%       { transform: translateX(-7px); }
+  40%       { transform: translateX(7px); }
+  60%       { transform: translateX(-5px); }
+  80%       { transform: translateX(5px); }
+}
+
+/* ─── SVG Bases ──────────────────────────────────────────────────────────────── */
+.base-group {
+  cursor: default;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.base-hit-area {
+  fill: transparent;
+}
+
+.base-shape {
+  fill: white;
+  stroke: #bbb;
+  stroke-width: 1;
+  transition: fill 0.2s, stroke 0.2s;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.base-label {
+  fill: white;
+  pointer-events: none;
+  user-select: none;
+}
+
+.base-label-dark {
+  fill: #444;
+}
+
+/* Selectable bases in throw phase – pulse red */
+.base-group.selectable {
+  cursor: pointer;
+}
+
+.base-group.selectable .base-shape {
+  fill: #e74c3c;
+  stroke: #c0392b;
+  stroke-width: 2;
+  filter: drop-shadow(0 0 5px rgba(231, 76, 60, 0.7));
+  animation: pulse-base 1s ease-in-out infinite;
+  transform-box: fill-box;
+  transform-origin: center;
+  transform: scale(2);
+}
+
+.base-group.selectable:hover .base-shape,
+.base-group.selectable:active .base-shape {
+  fill: #c0392b;
+  stroke: #a93226;
+  animation: none;
+}
+
+@keyframes pulse-base {
+  0%, 100% { fill: #e74c3c; }
+  50%       { fill: #ff6b6b; }
+}
+
+/* Correct base selection – turn green */
+.base-group.correct .base-shape {
+  fill: #27ae60;
+  stroke: #1e8449;
+  stroke-width: 2;
+  filter: drop-shadow(0 0 5px rgba(39, 174, 96, 0.6));
+  animation: none;
+}
+
+/* Wrong base selection – shake */
+.base-group.wrong .base-shape {
+  animation: shake 0.42s ease;
+}
+
+/* ─── Next-ball button ───────────────────────────────────────────────────────── */
+#next-wrap {
+  display: none;          /* shown in celebrate phase */
+  justify-content: center;
+}
+
+#next-btn {
+  background: #27ae60;
+  color: white;
+  border: none;
+  border-radius: 14px;
+  padding: 13px 32px;
+  font-family: inherit;
+  font-size: 1.05em;
+  font-weight: bold;
+  cursor: pointer;
+  box-shadow: 0 4px 12px rgba(39, 174, 96, 0.4);
+  transition: transform 0.15s, background 0.15s;
+  touch-action: manipulation;
+}
+
+#next-btn:hover,
+#next-btn:active {
+  background: #1e8449;
+  transform: scale(1.05);
+}
