@@ -6,6 +6,7 @@ Each game lives in its own folder with an `index.html`. The personal site at [mj
 
 | Game | Folder | Live |
 |------|--------|------|
+| Summit (card game tutorial) | `summit/` | [Play](https://mjprall.github.io/just-for-fun/summit/) |
 | Winter Chutes & Lifts | `winter-chutes-lifts/` | [Play](https://mjprall.github.io/just-for-fun/winter-chutes-lifts/) |
 | Tee-Ball Fielding & Throwing | `tee-ball-game/` | [Play](https://mjprall.github.io/just-for-fun/tee-ball-game/) |
 | Hoppy Easter | `hoppy-easter/` | [Play](https://mjprall.github.io/just-for-fun/hoppy-easter/) |
