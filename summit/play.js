@@ -27,12 +27,10 @@ function isPair(cards) { return cards.length === 2 && cards[0].r === cards[1].r;
 function isThree(cards) { return cards.length === 3 && new Set(cards.map(c => c.r)).size === 1; }
 
 function isRun(cards, trump) {
-  // Any-suit consecutive run; trump is wild
   if (cards.length !== 3) return false;
   const wilds = cards.filter(c => c.s === trump);
   const naturals = cards.filter(c => c.s !== trump);
-  if (wilds.length === 3) return true;
-  if (wilds.length === 2) return true;
+  if (wilds.length >= 2) return true;
   if (wilds.length === 1) {
     if (naturals.length < 2) return false;
     const a = RANKS.indexOf(naturals[0].r);
@@ -197,8 +195,6 @@ function render() {
   const isHuman = !showAll && !players[current].isComputer && phase !== 'choose';
   document.getElementById('drawDeck').disabled = !isHuman || phase !== 'draw' || !deck.length;
   document.getElementById('drawDiscard').disabled = !isHuman || phase !== 'draw' || !discard.length;
-  document.getElementById('knockBtn').disabled = !isHuman || phase !== 'action' || isFinalTurn();
-  document.getElementById('endTurnBtn').disabled = !isHuman || phase !== 'action';
 
   let status = '';
   if (showAll) {
@@ -273,7 +269,6 @@ function replace(idx) {
   p.known.add(idx);
   state.discard.push(old);
   state.drawn = null;
-  state.phase = 'action';
   render();
 
   const down = [0,1,2,3,4,5].filter(i => !p.faceUp.has(i));
@@ -288,13 +283,10 @@ function replace(idx) {
     return;
   }
 
-  if (p.isComputer) {
-    setTimeout(() => aiAfterReplace(), 500);
-  } else {
-    setMessage(isFinalTurn()
-      ? 'Final turn: End Turn to finish.'
-      : 'Replaced. Knock to end the round, or End Turn.');
-  }
+  setMessage(isFinalTurn() ? 'Final turn complete.' : 'Replaced. Passing turn...');
+  setTimeout(() => {
+    if (!state.showAll) advanceTurn();
+  }, 700);
 }
 
 function aiReplace() {
@@ -302,27 +294,6 @@ function aiReplace() {
   const down = [0,1,2,3,4,5].filter(i => !p.faceUp.has(i));
   const idx = down.length ? down[Math.floor(Math.random() * down.length)] : Math.floor(Math.random() * 6);
   replace(idx);
-}
-
-function aiAfterReplace() {
-  if (state.showAll || state.ended) return;
-  if (!isFinalTurn() && Math.random() < 0.25) {
-    knock();
-  } else {
-    advanceTurn();
-  }
-}
-
-function knock() {
-  if (state.phase !== 'action' || state.showAll || state.ended || isFinalTurn()) return;
-  const p = state.players[state.current];
-  state.ended = true;
-  state.endingPlayer = state.current;
-  state.finalTurnsLeft = state.players.length - 1;
-  state.endReason = `${p.name} knocked`;
-  setMessage(`${state.endReason}. Other players get one final turn.`);
-  render();
-  setTimeout(() => advanceTurn(), 700);
 }
 
 function advanceTurn() {
@@ -397,10 +368,6 @@ function finishRound() {
 document.getElementById('startBtn').onclick = startGame;
 document.getElementById('drawDeck').onclick = () => drawFrom('deck');
 document.getElementById('drawDiscard').onclick = () => drawFrom('discard');
-document.getElementById('knockBtn').onclick = knock;
-document.getElementById('endTurnBtn').onclick = () => {
-  if (state.phase === 'action' && !state.showAll) advanceTurn();
-};
 document.getElementById('newRoundBtn').onclick = newRound;
 document.getElementById('newGameBtn').onclick = () => {
   document.getElementById('results').classList.add('hidden');
