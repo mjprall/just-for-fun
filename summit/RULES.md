@@ -16,7 +16,11 @@ Lower total is better.
 
 ## Setup
 1. Shuffle the deck.
-2. Deal 6 cards to each player. Arrange them face-down in two rows of three (your **mountain**). You may look at your own cards at any time.
+2. Deal 6 cards to each player. Arrange them face-down in a **3-2-1 pyramid** (your **mountain**):
+   - Bottom row: 3 cards
+   - Middle row: 2 cards
+   - Top: 1 card
+   You may look at your own cards at any time.
 3. Place the remaining cards face-down as the draw pile. Flip the top card face-up to start the discard pile.
 4. **The suit of the starter card is trump for the round.**
 
@@ -38,26 +42,31 @@ The round also ends if the draw pile is exhausted.
 ## Scoring
 Reveal all mountains and total each player’s points with these modifiers:
 
-- **Three-of-a-kind** in either row → those three cards score **0**.
-- **Run of three** (consecutive ranks, same suit) in either row → subtract **5** from that player’s total.
+- **Bottom row (3 cards)**
+  - Three-of-a-kind → those three cards score **0**.
+  - Run of three (consecutive ranks, same suit) → subtract **5** from that player’s total.
+- **Middle row (2 cards)**
+  - Pair → those two cards score **0**.
+- **Top card** — no meld possible.
 - **Trump cards** → each trump in your mountain scores **0** (instead of its normal value).
 
 Lowest score wins the round.
 
 ### Example Scoring
-A mountain containing:
-- Top row: 7♠, 7♥, 7♦ (three-of-a-kind) → 0
-- Bottom row: K♣, 2♣, 5♣ (no meld) → 10 + 2 + 5 = 17
+A pyramid containing:
+- Bottom row: 7♠, 7♥, 7♦ (three-of-a-kind) → 0
+- Middle row: K♣, 2♣ (no pair) → 10 + 2 = 12
+- Top: 5♣ → 5
 - One of the cards is trump → that card becomes 0
 
 Final score after modifiers.
 
 ## Variations
 - **Family mode:** Remove challenges entirely.
-- **Longer games:** Use a 3×3 mountain.
+- **Longer games:** Use a larger pyramid (4-3-2-1).
 - **Diagonals:** Allow diagonal melds.
 - **Aces:** High in challenges, low in scoring.
 - **Partnership:** Play with partners (2v2) and share mountain visibility rules as desired.
 
 ## Design Notes
-The 2×3 layout keeps decisions focused while still allowing both rows to become melds. Trump is powerful but changes every round. Challenges are optional so the game remains approachable for players who prefer pure Golf/Rummy play.
+The 3-2-1 pyramid fits the name Summit while keeping the same card count. The bottom row offers the strongest melds; the middle row rewards pairs; the peak is pure value. Trump is powerful but changes every round. Challenges are optional so the game remains approachable for players who prefer pure Golf/Rummy play.

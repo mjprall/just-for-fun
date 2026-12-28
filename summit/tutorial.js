@@ -18,10 +18,11 @@ const steps = [
     title: "Setup",
     html: `
       <h2>Setup</h2>
-      <p>Deal 6 cards to each player and arrange them face-down in two rows of three — your <strong>mountain</strong>.</p>
-      <div class="mountain">
-        <div class="card back"></div><div class="card back"></div><div class="card back"></div>
-        <div class="card back"></div><div class="card back"></div><div class="card back"></div>
+      <p>Deal 6 cards to each player and arrange them face-down in a <strong>3-2-1 pyramid</strong> — your mountain.</p>
+      <div class="pyramid">
+        <div class="pyramid-row"><div class="card back"></div></div>
+        <div class="pyramid-row"><div class="card back"></div><div class="card back"></div></div>
+        <div class="pyramid-row"><div class="card back"></div><div class="card back"></div><div class="card back"></div></div>
       </div>
       <p>Flip the top card of the remaining deck to start the discard pile. <strong>Its suit is trump</strong> for the round.</p>
       <div class="example" style="text-align:center;">
@@ -36,7 +37,7 @@ const steps = [
       <h2>On Your Turn</h2>
       <ol>
         <li><strong>Draw</strong> from the draw pile or the discard pile.</li>
-        <li><strong>Replace</strong> any one card in your mountain with the drawn card. Put the replaced card on the discard pile.</li>
+        <li><strong>Replace</strong> any one card in your pyramid with the drawn card. Put the replaced card on the discard pile.</li>
         <li>Optionally <strong>challenge</strong> an opponent (see later step).</li>
         <li>Optionally <strong>knock</strong> to end the round (everyone else gets one more turn).</li>
       </ol>
@@ -49,19 +50,21 @@ const steps = [
       <h2>Melds (Rummy)</h2>
       <p>Melds dramatically lower your score:</p>
       <div class="example">
-        <strong>Three-of-a-kind in a row → those cards score 0</strong>
-        <div class="mountain" style="max-width:280px;">
-          <div class="card meld">7♠</div>
-          <div class="card meld">7♥</div>
-          <div class="card meld">7♦</div>
+        <strong>Bottom row of 3 — three-of-a-kind → those cards score 0</strong>
+        <div class="pyramid" style="max-width:280px;">
+          <div class="pyramid-row"><div class="card meld">7♠</div><div class="card meld">7♥</div><div class="card meld">7♦</div></div>
         </div>
       </div>
       <div class="example">
-        <strong>Run of three (same suit, consecutive) in a row → subtract 5</strong>
-        <div class="mountain" style="max-width:280px;">
-          <div class="card meld">5♣</div>
-          <div class="card meld">6♣</div>
-          <div class="card meld">7♣</div>
+        <strong>Bottom row of 3 — run of three (same suit) → subtract 5</strong>
+        <div class="pyramid" style="max-width:280px;">
+          <div class="pyramid-row"><div class="card meld">5♣</div><div class="card meld">6♣</div><div class="card meld">7♣</div></div>
+        </div>
+      </div>
+      <div class="example">
+        <strong>Middle row of 2 — pair → those two cards score 0</strong>
+        <div class="pyramid" style="max-width:200px;">
+          <div class="pyramid-row"><div class="card meld">K♠</div><div class="card meld">K♥</div></div>
         </div>
       </div>
     `
@@ -98,22 +101,20 @@ const steps = [
     title: "Scoring",
     html: `
       <h2>Scoring</h2>
-      <p>At the end of the round, add up your mountain with these modifiers:</p>
+      <p>At the end of the round, add up your pyramid with these modifiers:</p>
       <ul>
-        <li>Three-of-a-kind in a row → 0</li>
-        <li>Run of three in a row → −5</li>
+        <li>Bottom row three-of-a-kind → 0</li>
+        <li>Bottom row run of three → −5</li>
+        <li>Middle row pair → 0</li>
         <li>Each trump card → 0</li>
       </ul>
       <div class="example">
-        <div class="mountain">
-          <div class="card meld">7♠</div>
-          <div class="card meld">7♥</div>
-          <div class="card meld">7♦</div>
-          <div class="card trump">K♥</div>
-          <div class="card">2♣</div>
-          <div class="card">5♣</div>
+        <div class="pyramid">
+          <div class="pyramid-row"><div class="card trump">5♥</div></div>
+          <div class="pyramid-row"><div class="card meld">K♠</div><div class="card meld">K♥</div></div>
+          <div class="pyramid-row"><div class="card meld">7♠</div><div class="card meld">7♥</div><div class="card meld">7♦</div></div>
         </div>
-        <p class="score">Score: 0 + 0 + 0 + 0 + 2 + 5 = 7</p>
+        <p class="score">Score: 0 (top trump) + 0 + 0 (pair) + 0 + 0 + 0 (three-of-a-kind) = 0</p>
       </div>
       <p>Lowest score wins the round. Play several rounds.</p>
     `

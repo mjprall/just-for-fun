@@ -76,23 +76,31 @@ main {
   border: 1px solid #334155;
 }
 
-.mountain {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
+.pyramid {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
   gap: 0.75rem;
-  max-width: 360px;
   margin: 1.5rem auto;
+  max-width: 360px;
+}
+
+.pyramid-row {
+  display: flex;
+  gap: 0.75rem;
+  justify-content: center;
 }
 
 .card {
   aspect-ratio: 2.5 / 3.5;
+  width: 70px;
   background: #0f172a;
   border: 2px solid #475569;
   border-radius: 0.5rem;
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 1.4rem;
+  font-size: 1.25rem;
   font-weight: 600;
   cursor: pointer;
   transition: transform 0.15s ease, border-color 0.15s ease;
