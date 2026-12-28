@@ -5,9 +5,9 @@ const steps = [
       <h2>Welcome to Summit</h2>
       <p>Summit is a new card game that blends three classics:</p>
       <ul>
-        <li><strong>Golf</strong> — mystery mountain + two face-up peeks, low score wins</li>
+        <li><strong>Golf</strong> — mystery mountain + two face-up cards, low score wins</li>
         <li><strong>Rummy</strong> — sets and runs give big scoring breaks</li>
-        <li><strong>Euchre</strong> — a rotating trump suit that is powerful</li>
+        <li><strong>Euchre</strong> — a rotating trump suit that is powerful and wild in runs</li>
       </ul>
       <p>2–4 players · standard 52-card deck · lowest score wins.</p>
       <p>Click the steps above to walk through the rules interactively.</p>
@@ -23,7 +23,7 @@ const steps = [
         <div class="pyramid-row"><div class="card">K♥</div><div class="card back"></div></div>
         <div class="pyramid-row"><div class="card back"></div><div class="card">7♠</div><div class="card back"></div></div>
       </div>
-      <p>Turn <strong>any 2</strong> of your cards face-up. These stay face-up. The other 4 remain face-down and unknown to you until you replace or flip them.</p>
+      <p>Turn <strong>any 2</strong> of your cards face-up. These stay face-up for everyone. The other 4 remain face-down until you replace them.</p>
       <p>Flip the top card of the remaining deck to start the discard pile. <strong>Its suit is trump</strong> for the round.</p>
       <div class="example" style="text-align:center;">
         <div class="card trump" style="display:inline-flex; width:80px;">♥A</div>
@@ -37,10 +37,11 @@ const steps = [
       <h2>On Your Turn</h2>
       <ol>
         <li><strong>Draw</strong> from the draw pile or the discard pile.</li>
-        <li><strong>Replace</strong> any one card in your pyramid with the drawn card. The card you remove goes to the discard pile (you now know what it was).</li>
-        <li>Optionally <strong>end the round</strong> by knocking <em>or</em> by turning your final face-down card face-up. Everyone else gets one more turn.</li>
+        <li><strong>Replace</strong> any one card in your pyramid with the drawn card. The card you remove goes to the discard pile. The new card becomes face-up and stays visible.</li>
+        <li>Your turn ends. Play passes to the next player.</li>
       </ol>
-      <p>You know the 2 cards that started face-up, plus any you have since replaced or flipped.</p>
+      <p><strong>First player exception:</strong> On the first turn of the round, the first player <em>cannot</em> take the opening discard (the trump card). They must draw from the deck.</p>
+      <p>The round ends when a player replaces their last face-down card, or the deck runs out. Everyone else then gets one final turn.</p>
     `
   },
   {
@@ -55,10 +56,17 @@ const steps = [
         </div>
       </div>
       <div class="example">
-        <strong>Bottom row of 3 — run of three (same suit, consecutive) → 0</strong>
+        <strong>Bottom row of 3 — run of three (any suits, consecutive) → 0</strong>
         <div class="pyramid" style="max-width:280px;">
-          <div class="pyramid-row"><div class="card meld">5♣</div><div class="card meld">6♣</div><div class="card meld">7♣</div></div>
+          <div class="pyramid-row"><div class="card meld">5♣</div><div class="card meld">6♥</div><div class="card meld">7♦</div></div>
         </div>
+      </div>
+      <div class="example">
+        <strong>Bottom row — trump is wild in runs</strong>
+        <div class="pyramid" style="max-width:280px;">
+          <div class="pyramid-row"><div class="card meld">5♣</div><div class="card trump meld">K♥</div><div class="card meld">7♦</div></div>
+        </div>
+        <p>Trump fills the gap (5-6-7).</p>
       </div>
       <div class="example">
         <strong>Middle row of 2 — pair → 0</strong>
@@ -74,6 +82,7 @@ const steps = [
       <h2>Trump (Euchre)</h2>
       <p>The suit of the starter discard card is <strong>trump</strong> for the entire round.</p>
       <p>Every trump card in your mountain scores <strong>0</strong> instead of its normal value.</p>
+      <p>Trump is also <strong>wild</strong> in bottom-row runs — it can fill a gap or stand in for a missing rank.</p>
       <div class="example" style="text-align:center;">
         <div class="card trump" style="display:inline-flex; width:90px; margin:0 0.5rem;">K♥</div>
         <div class="card" style="display:inline-flex; width:90px; margin:0 0.5rem;">K♠</div>
@@ -88,7 +97,7 @@ const steps = [
       <p>At the end of the round, reveal everything and add up your pyramid with these modifiers:</p>
       <ul>
         <li>Bottom row three-of-a-kind → 0</li>
-        <li>Bottom row run of three (same suit) → 0</li>
+        <li>Bottom row run of three (any suits, consecutive; trump is wild) → 0</li>
         <li>Middle row pair → 0</li>
         <li>Each trump card → 0</li>
       </ul>

@@ -1,6 +1,6 @@
 # Summit — Rules ↔ Playable Alignment
 
-This folder contains both the written rules (`RULES.md`) and the playable implementation (`play.js` / `play.html`).
+This folder contains the written rules (`RULES.md`), the interactive tutorial (`tutorial.js`), and the playable implementation (`play.js` / `play.html`).
 
 ## Quick check
 
@@ -8,23 +8,19 @@ This folder contains both the written rules (`RULES.md`) and the playable implem
 node summit/check-alignment.js
 ```
 
-## Definitions
+## Current rules (must match all three)
 
-- **Replace** — Draw a card, then swap it with one card in your mountain. The replaced card goes to the discard.
-  - Replacing a **face-up** card → the new card stays **face-up**.
-  - Replacing a **face-down** card → the new card starts **face-down**.
-- **Flip** — Reveal a face-down card **without** replacing it (just turn it face-up). Flipping your last face-down card ends the round.
-
-## Known differences
-
-| Topic | Rules | Playable | Notes |
-|-------|-------|----------|-------|
-| Starting face-up cards | Player chooses any 2 | Randomly selected | Fine for AI; optional human chooser later |
-| Flipping | Rules emphasize final card as ending action | Any face-down card can be flipped (reveal only) | Matches “flip = reveal without replacing”; last flip still ends the round |
-| Deck empty | Round ends, others get final turn | `finalTurnsLeft = players.length` | Possible off-by-one |
+- **Bottom run** — consecutive ranks, any suits. Trump is wild (can fill a gap or stand in for a rank).
+- **Three-of-a-kind** — bottom row scores 0.
+- **Middle pair** — scores 0.
+- **Trump** — every trump in the mountain scores 0.
+- **No knock** — turn is draw + replace, then pass. Round ends on last face-down replaced or empty deck.
+- **First player** — cannot take the opening discard (trump card) on the first turn.
+- **Starting face-ups** — each player chooses any 2 cards to turn face-up.
+- **Final turns** — when the round ends, every other player gets one draw + replace.
 
 ## When you change rules or code
 
-1. Update `RULES.md` or `play.js`.
+1. Update `RULES.md`, `play.js`, and `tutorial.js`.
 2. Run `node summit/check-alignment.js`.
-3. Adjust the other side (or this document) so they stay aligned.
+3. Fix any failures so all three stay aligned.
