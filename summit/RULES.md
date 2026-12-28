@@ -50,6 +50,7 @@ Reveal all mountains and total each player’s points with these modifiers:
 - **Bottom row (3 cards)**
   - Three-of-a-kind → those three cards score **0**.
   - Run of three (consecutive ranks, **any suits**) → those three cards score **0**.
+  - **Trump is wild** in bottom-row runs (a trump can fill a gap or stand in for a missing rank).
 - **Middle row (2 cards)**
   - Pair → those two cards score **0**.
 - **Top card** — no meld possible.
@@ -59,7 +60,7 @@ Lowest score wins the round.
 
 ### Example Scoring
 A pyramid containing:
-- Bottom row: 5♣, 6♥, 7♦ (any-suit run) → 0
+- Bottom row: 5♣, 7♦, and a trump (wild completes the run) → 0
 - Middle row: K♠, K♥ (pair) → 0
 - Top: 5♥ (trump) → 0
 
@@ -88,4 +89,4 @@ Final score: 0.
 - **Partnership:** Play with partners (2v2).
 
 ## Design Notes
-The 3-2-1 pyramid fits the name Summit. Two cards start face-up. Every card you replace becomes face-up and stays visible to everyone. Bottom-row runs are consecutive ranks of any suit. After replacing you may knock or end your turn. Best of 5 is the recommended match length.
+The 3-2-1 pyramid fits the name Summit. Two cards start face-up. Every card you replace becomes face-up and stays visible to everyone. Bottom-row runs are consecutive ranks of any suit, and trump is wild in those runs. After replacing you may knock or end your turn. Best of 5 is the recommended match length.

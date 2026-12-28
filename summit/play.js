@@ -25,9 +25,21 @@ function cardHTML(c, faceUp, isTrump) {
 
 function isPair(cards) { return cards.length === 2 && cards[0].r === cards[1].r; }
 function isThree(cards) { return cards.length === 3 && new Set(cards.map(c => c.r)).size === 1; }
-function isRun(cards) {
-  // Any-suit consecutive run
+
+function isRun(cards, trump) {
+  // Any-suit consecutive run; trump is wild
   if (cards.length !== 3) return false;
+  const wilds = cards.filter(c => c.s === trump);
+  const naturals = cards.filter(c => c.s !== trump);
+  if (wilds.length === 3) return true;
+  if (wilds.length === 2) return true;
+  if (wilds.length === 1) {
+    if (naturals.length < 2) return false;
+    const a = RANKS.indexOf(naturals[0].r);
+    const b = RANKS.indexOf(naturals[1].r);
+    if (a === b) return false;
+    return Math.abs(b - a) <= 2;
+  }
   const idx = cards.map(c => RANKS.indexOf(c.r)).sort((a,b) => a-b);
   return idx[2] - idx[0] === 2 && idx[1] - idx[0] === 1;
 }
@@ -36,7 +48,7 @@ function scorePlayer(p, trump) {
   let total = 0;
   const m = p.mountain;
   const bottom = [m[3], m[4], m[5]];
-  if (!(isThree(bottom) || isRun(bottom))) {
+  if (!(isThree(bottom) || isRun(bottom, trump))) {
     for (const c of bottom) if (c.s !== trump) total += VALUES[c.r];
   }
   const mid = [m[1], m[2]];
@@ -185,7 +197,6 @@ function render() {
   const isHuman = !showAll && !players[current].isComputer && phase !== 'choose';
   document.getElementById('drawDeck').disabled = !isHuman || phase !== 'draw' || !deck.length;
   document.getElementById('drawDiscard').disabled = !isHuman || phase !== 'draw' || !discard.length;
-  // Knock and End Turn available after replace, knock disabled on final turns
   document.getElementById('knockBtn').disabled = !isHuman || phase !== 'action' || isFinalTurn();
   document.getElementById('endTurnBtn').disabled = !isHuman || phase !== 'action';
 
