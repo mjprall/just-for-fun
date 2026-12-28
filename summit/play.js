@@ -219,6 +219,7 @@ function render() {
   const isHuman = !showAll && !players[current].isComputer && phase !== 'choose';
   document.getElementById('drawDeck').disabled = !isHuman || phase !== 'draw' || !deck.length;
   document.getElementById('drawDiscard').disabled = !isHuman || phase !== 'draw' || !canTakeDiscard();
+  document.getElementById('discardDrawn').disabled = !isHuman || phase !== 'replace' || !state.drawn;
 
   let status = '';
   if (showAll) {
@@ -285,11 +286,24 @@ function drawFrom(source) {
   }
   const p = state.players[state.current];
   if (p.isComputer) {
-    setTimeout(() => aiReplace(), 500);
+    setTimeout(() => aiAfterDraw(), 500);
   } else {
-    setMessage(`Drew ${card.r}${card.s}. Click a mountain card to replace it.`);
+    setMessage(`Drew ${card.r}${card.s}. Click a mountain card to replace it, or Discard Drawn.`);
   }
   render();
+}
+
+function discardDrawn() {
+  if (state.phase !== 'replace' || !state.drawn || state.showAll) return;
+  const card = state.drawn;
+  state.discard.push(card);
+  state.drawn = null;
+  state.phase = 'draw';
+  setMessage(`Discarded ${card.r}${card.s}. Passing turn...`);
+  render();
+  setTimeout(() => {
+    if (!state.showAll) advanceTurn();
+  }, 600);
 }
 
 function replace(idx) {
@@ -321,6 +335,17 @@ function replace(idx) {
   }, 700);
 }
 
+function bestReplaceScore(p, card, trump) {
+  let best = Infinity;
+  for (let i = 0; i < 6; i++) {
+    const trial = p.mountain.map(c => ({...c}));
+    trial[i] = {...card, idx: i};
+    const s = scoreMountain(trial, trump);
+    if (s < best) best = s;
+  }
+  return best;
+}
+
 function bestReplaceIndex(p, card, trump, difficulty) {
   const candidates = [];
   for (let i = 0; i < 6; i++) candidates.push(i);
@@ -331,8 +356,6 @@ function bestReplaceIndex(p, card, trump, difficulty) {
     return pool[Math.floor(Math.random() * pool.length)];
   }
 
-  // Score each possible replacement by resulting mountain score (lower is better).
-  // Prefer replacing face-up high non-trump cards, and completing melds.
   let bestIdx = candidates[0];
   let bestScore = Infinity;
   const noise = difficulty === 'medium' ? 4 : 0;
@@ -341,7 +364,6 @@ function bestReplaceIndex(p, card, trump, difficulty) {
     const trial = p.mountain.map(c => ({...c}));
     trial[idx] = {...card, idx};
     let s = scoreMountain(trial, trump);
-    // Prefer not covering a trump or an already-good low card unless it completes a meld
     const old = p.mountain[idx];
     if (cardValue(old, trump) <= cardValue(card, trump) && s >= scoreMountain(p.mountain, trump)) {
       s += 3;
@@ -360,25 +382,29 @@ function shouldTakeDiscard(disc, p, trump, difficulty) {
   if (difficulty === 'easy') {
     return (disc.s === trump || VALUES[disc.r] <= 5) && Math.random() < 0.55;
   }
-  // Take if it improves the best possible score
   const current = scoreMountain(p.mountain, trump);
-  let best = current;
-  for (let i = 0; i < 6; i++) {
-    const trial = p.mountain.map(c => ({...c}));
-    trial[i] = {...disc, idx: i};
-    const s = scoreMountain(trial, trump);
-    if (s < best) best = s;
-  }
+  const best = bestReplaceScore(p, disc, trump);
   if (difficulty === 'medium') {
     return best < current || (disc.s === trump && Math.random() < 0.6);
   }
-  // Hard: take only if it strictly improves, or is trump and doesn't worsen much
   return best < current || (disc.s === trump && best <= current + 2);
 }
 
-function aiReplace() {
+function aiAfterDraw() {
   const p = state.players[state.current];
-  const idx = bestReplaceIndex(p, state.drawn, state.trump, state.difficulty);
+  const card = state.drawn;
+  const current = scoreMountain(p.mountain, state.trump);
+  const best = bestReplaceScore(p, card, state.trump);
+  const diff = state.difficulty;
+
+  // Discard if the card doesn't improve the mountain
+  if (diff !== 'easy' && best >= current) {
+    if (diff === 'hard' || Math.random() < 0.7) {
+      discardDrawn();
+      return;
+    }
+  }
+  const idx = bestReplaceIndex(p, card, state.trump, diff);
   replace(idx);
 }
 
@@ -458,6 +484,7 @@ function finishRound() {
 document.getElementById('startBtn').onclick = startGame;
 document.getElementById('drawDeck').onclick = () => drawFrom('deck');
 document.getElementById('drawDiscard').onclick = () => drawFrom('discard');
+document.getElementById('discardDrawn').onclick = discardDrawn;
 document.getElementById('newRoundBtn').onclick = newRound;
 document.getElementById('newGameBtn').onclick = () => {
   document.getElementById('results').classList.add('hidden');

@@ -37,7 +37,12 @@ const steps = [
       <h2>On Your Turn</h2>
       <ol>
         <li><strong>Draw</strong> from the draw pile or the discard pile.</li>
-        <li><strong>Replace</strong> any one card in your pyramid with the drawn card. The card you remove goes to the discard pile. The new card becomes face-up and stays visible.</li>
+        <li><strong>Choose one:</strong>
+          <ul>
+            <li><strong>Replace</strong> any one card in your pyramid with the drawn card. The removed card goes to the discard. The new card becomes face-up.</li>
+            <li><strong>Discard</strong> the drawn card without changing your mountain.</li>
+          </ul>
+        </li>
         <li>Your turn ends. Play passes to the next player.</li>
       </ol>
       <p><strong>First player exception:</strong> On the first turn of the round, the first player <em>cannot</em> take the opening discard (the trump card). They must draw from the deck.</p>
@@ -83,7 +88,7 @@ const steps = [
       <h2>Trump (Euchre)</h2>
       <p>The suit of the starter discard card is <strong>trump</strong> for the entire round.</p>
       <p>Every trump card in your mountain scores <strong>0</strong> instead of its normal value.</p>
-      <p>Trump is also <strong>wild</strong> in bottom-row runs — it can fill a gap or stand in for a missing rank. The run must still be in order left to right.</p>
+      <p>Trump is also <strong>wild</strong> in bottom-row runs — it can fill a gap or stand in for a missing rank. The run must still be in order left to right (ascending or descending).</p>
       <div class="example" style="text-align:center;">
         <div class="card trump" style="display:inline-flex; width:90px; margin:0 0.5rem;">K♥</div>
         <div class="card" style="display:inline-flex; width:90px; margin:0 0.5rem;">K♠</div>
@@ -98,7 +103,7 @@ const steps = [
       <p>At the end of the round, reveal everything and add up your pyramid with these modifiers:</p>
       <ul>
         <li>Bottom row three-of-a-kind → 0</li>
-        <li>Bottom row run of three (in order left to right, any suits; trump is wild) → 0</li>
+        <li>Bottom row run of three (in order left to right, ascending or descending, any suits; trump is wild) → 0</li>
         <li>Middle row pair → 0</li>
         <li>Each trump card → 0</li>
       </ul>
