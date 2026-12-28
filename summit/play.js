@@ -45,15 +45,16 @@ function scorePlayer(p, trump) {
   return Math.max(0, total);
 }
 
-function buildSetup() {
+function buildPlayerSelectors() {
+  const n = +document.getElementById('numPlayers').value;
   const container = document.getElementById('playerSetup');
   container.innerHTML = '';
-  for (let i = 0; i < 4; i++) {
+  for (let i = 0; i < n; i++) {
     const div = document.createElement('div');
     div.style.margin = '0.5rem 0';
     div.innerHTML = `
       <label>Player ${i+1}:
-        <select class="playerType" data-idx="${i}">
+        <select class="playerType">
           <option value="human" ${i === 0 ? 'selected' : ''}>Human</option>
           <option value="computer" ${i > 0 ? 'selected' : ''}>Computer</option>
         </select>
@@ -62,18 +63,17 @@ function buildSetup() {
     container.appendChild(div);
   }
 }
-buildSetup();
+
+document.getElementById('numPlayers').onchange = buildPlayerSelectors;
+buildPlayerSelectors();
 
 function startGame() {
-  const types = Array.from(document.querySelectorAll('.playerType')).map(s => s.value);
-  const n = types.filter(t => t).length || 2;
-  const activeTypes = types.slice(0, Math.max(2, types.findLastIndex(t => t !== undefined) + 1 || 2));
-  // Use first N where we take up to the last selected, default 2-4
-  const playerCount = Math.min(4, Math.max(2, activeTypes.length));
+  const n = +document.getElementById('numPlayers').value;
+  const typeSelects = document.querySelectorAll('.playerType');
   const deck = shuffle(makeDeck());
   const players = [];
-  for (let i = 0; i < playerCount; i++) {
-    const isComputer = (document.querySelectorAll('.playerType')[i]?.value === 'computer');
+  for (let i = 0; i < n; i++) {
+    const isComputer = typeSelects[i].value === 'computer';
     const mountain = [];
     for (let j = 0; j < 6; j++) mountain.push({...deck.pop(), idx: j});
     const faceUp = new Set();
@@ -189,17 +189,13 @@ function replace(idx) {
 }
 
 function aiReplace() {
-  const p = state.players[state.current];
-  // Prefer replacing a face-down high unknown, or random
-  const candidates = [0,1,2,3,4,5];
-  const idx = candidates[Math.floor(Math.random() * candidates.length)];
+  const idx = Math.floor(Math.random() * 6);
   replace(idx);
 }
 
 function aiAction() {
   const p = state.players[state.current];
   const down = [0,1,2,3,4,5].filter(i => !p.faceUp.has(i));
-  // Simple: sometimes end if few unknowns left
   if (down.length <= 2 && Math.random() < 0.5) {
     flipLastAndEnd();
   } else if (Math.random() < 0.15) {
@@ -229,9 +225,8 @@ function advanceTurn() {
 
 function maybeAI() {
   const p = state.players[state.current];
-  if (p.isComputer && state.phase === 'draw' && !state.ended) {
+  if (p.isComputer && state.phase === 'draw') {
     setTimeout(() => {
-      // AI draws: prefer discard if low or trump-ish, else deck
       const disc = state.discard[state.discard.length - 1];
       if (disc && (disc.s === state.trump || VALUES[disc.r] <= 4) && Math.random() < 0.6) {
         drawFrom('discard');
@@ -281,4 +276,5 @@ document.getElementById('passBtn').onclick = () => { if (state.phase === 'action
 document.getElementById('newGameBtn').onclick = () => {
   document.getElementById('results').classList.add('hidden');
   document.getElementById('setup').classList.remove('hidden');
+  buildPlayerSelectors();
 };
