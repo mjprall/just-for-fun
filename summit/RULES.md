@@ -28,6 +28,7 @@ Lower total is better.
 Players take turns clockwise. A turn is:
 
 1. **Draw** — Take the top card of the draw pile **or** the top card of the discard pile.
+   - **Exception:** On the first turn of the round, the first player **cannot** take the opening discard (the trump card). They must draw from the deck.
 2. **Replace** — Swap the drawn card with any one card in your mountain. Place the card you removed face-up on the discard pile.
    - The new card in your mountain becomes **face-up** and stays visible to everyone.
 3. **Turn ends.** Play passes to the next player.
@@ -86,4 +87,4 @@ Final score: 0.
 - **Partnership:** Play with partners (2v2).
 
 ## Design Notes
-The 3-2-1 pyramid fits the name Summit. Two cards start face-up. Every card you replace becomes face-up and stays visible to everyone. Bottom-row runs are consecutive ranks of any suit, and trump is wild in those runs. The round ends when a player has no face-down cards left. Best of 5 is the recommended match length.
+The 3-2-1 pyramid fits the name Summit. Two cards start face-up. Every card you replace becomes face-up and stays visible to everyone. Bottom-row runs are consecutive ranks of any suit, and trump is wild in those runs. The first player cannot take the opening discard. The round ends when a player has no face-down cards left. Best of 5 is the recommended match length.

@@ -113,7 +113,8 @@ function dealRound(n, types) {
     finalTurnsLeft: 0,
     endingPlayer: null,
     endReason: '',
-    showAll: false
+    showAll: false,
+    firstPlayerTurn: true
   };
   document.getElementById('setup').classList.add('hidden');
   document.getElementById('results').classList.add('hidden');
@@ -122,7 +123,7 @@ function dealRound(n, types) {
   if (state.phase === 'choose') {
     setMessage(`${players[chooser].name}: click 2 cards to turn face-up to start.`);
   } else {
-    setMessage(`${players[0].name}'s turn. Draw a card.`);
+    setMessage(`${players[0].name}'s turn. Draw from the deck (opening discard locked).`);
     maybeAI();
   }
 }
@@ -142,6 +143,13 @@ function newRound() {
 
 function isFinalTurn() {
   return state.ended && !state.showAll;
+}
+
+function canTakeDiscard() {
+  if (!state.discard.length) return false;
+  // First player cannot take the opening discard on their first turn
+  if (state.firstPlayerTurn && state.current === 0) return false;
+  return true;
 }
 
 function render() {
@@ -194,7 +202,7 @@ function render() {
 
   const isHuman = !showAll && !players[current].isComputer && phase !== 'choose';
   document.getElementById('drawDeck').disabled = !isHuman || phase !== 'draw' || !deck.length;
-  document.getElementById('drawDiscard').disabled = !isHuman || phase !== 'draw' || !discard.length;
+  document.getElementById('drawDiscard').disabled = !isHuman || phase !== 'draw' || !canTakeDiscard();
 
   let status = '';
   if (showAll) {
@@ -203,7 +211,8 @@ function render() {
     status = `${players[current].name} choosing starting cards`;
   } else {
     const finalNote = isFinalTurn() ? ' · FINAL TURN' : '';
-    status = `Trump: ${trump} · ${players[current].name}'s turn${finalNote}`;
+    const lockNote = (state.firstPlayerTurn && current === 0 && phase === 'draw') ? ' · discard locked' : '';
+    status = `Trump: ${trump} · ${players[current].name}'s turn${finalNote}${lockNote}`;
   }
   document.getElementById('status').textContent = status;
 }
@@ -230,7 +239,7 @@ function chooseStart(idx) {
     } else {
       state.phase = 'draw';
       state.current = 0;
-      setMessage(`${state.players[0].name}'s turn. Draw a card.`);
+      setMessage(`${state.players[0].name}'s turn. Draw from the deck (opening discard locked).`);
       render();
       maybeAI();
     }
@@ -241,6 +250,10 @@ function chooseStart(idx) {
 
 function drawFrom(source) {
   if (state.phase !== 'draw' || state.showAll) return;
+  if (source === 'discard' && !canTakeDiscard()) {
+    setMessage('First player cannot take the opening discard.');
+    return;
+  }
   let card;
   if (source === 'deck') {
     if (!state.deck.length) return;
@@ -251,6 +264,9 @@ function drawFrom(source) {
   }
   state.drawn = card;
   state.phase = 'replace';
+  if (state.firstPlayerTurn && state.current === 0) {
+    state.firstPlayerTurn = false;
+  }
   const p = state.players[state.current];
   if (p.isComputer) {
     setTimeout(() => aiReplace(), 500);
@@ -316,6 +332,9 @@ function advanceTurn() {
   state.current = (state.current + 1) % state.players.length;
   state.phase = 'draw';
   state.drawn = null;
+  if (state.firstPlayerTurn && state.current !== 0) {
+    state.firstPlayerTurn = false;
+  }
   if (!state.deck.length) {
     state.ended = true;
     state.endingPlayer = -1;
@@ -338,7 +357,8 @@ function maybeAI() {
     setTimeout(() => {
       if (state.showAll) return;
       const disc = state.discard[state.discard.length - 1];
-      if (disc && (disc.s === state.trump || VALUES[disc.r] <= 5) && Math.random() < 0.55) {
+      const canDiscard = canTakeDiscard();
+      if (canDiscard && disc && (disc.s === state.trump || VALUES[disc.r] <= 5) && Math.random() < 0.55) {
         drawFrom('discard');
       } else if (state.deck.length) {
         drawFrom('deck');
