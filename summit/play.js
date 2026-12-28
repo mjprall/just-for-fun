@@ -136,10 +136,6 @@ function render() {
         const cardEl = el.firstChild;
         if (!showAll && pi === current && !p.isComputer && phase === 'replace') {
           cardEl.onclick = () => replace(idx);
-        } else if (!showAll && pi === current && !p.isComputer && phase === 'action' && !p.faceUp.has(idx)) {
-          cardEl.onclick = () => flipCard(idx);
-          cardEl.style.cursor = 'pointer';
-          cardEl.title = 'Flip (reveal without replacing)';
         }
         row.appendChild(cardEl);
       });
@@ -152,9 +148,9 @@ function render() {
   const isHumanTurn = !showAll && !players[current].isComputer;
   document.getElementById('drawDeck').disabled = !isHumanTurn || phase !== 'draw' || !deck.length;
   document.getElementById('drawDiscard').disabled = !isHumanTurn || phase !== 'draw' || !discard.length;
-  // Knock disabled on final turns
+  // Knock only available after replace, and not on final turns
   document.getElementById('knockBtn').disabled = !isHumanTurn || phase !== 'action' || isFinalTurn();
-  document.getElementById('passBtn').disabled = !isHumanTurn || phase !== 'action';
+  document.getElementById('passBtn').disabled = true; // turn auto-advances
   const endBtn = document.getElementById('endRoundBtn');
   if (endBtn) endBtn.style.display = 'none';
   document.getElementById('status').textContent = showAll
@@ -200,32 +196,21 @@ function replace(idx) {
   state.discard.push(old);
   state.drawn = null;
   state.phase = 'action';
-  // On a final turn, flipping last card does not re-end the round
+  render();
+
+  // Check if this replace revealed the last card (ends round)
   if (!isFinalTurn()) checkLastCard(p);
   if (state.ended && !isFinalTurn()) return;
-  if (p.isComputer) {
-    setTimeout(() => aiAction(), 500);
-  } else {
-    setMessage(isFinalTurn()
-      ? 'Final turn: replace done. You may flip face-down cards, then End Turn.'
-      : 'Replaced. You may flip face-down cards, Knock, or End Turn.');
-  }
-  render();
-}
 
-function flipCard(idx) {
-  if (state.phase !== 'action' || state.showAll) return;
-  const p = state.players[state.current];
-  if (p.faceUp.has(idx)) return;
-  p.faceUp.add(idx);
-  p.known.add(idx);
-  setMessage('Flipped (revealed) a card.');
-  if (!isFinalTurn()) checkLastCard(p);
-  if (!state.ended || isFinalTurn()) render();
+  // Brief pause so the player sees the result, then advance
+  setMessage(isFinalTurn() ? 'Final turn complete.' : 'Replaced. Passing turn...');
+  setTimeout(() => {
+    if (!state.showAll) advanceTurn();
+  }, 700);
 }
 
 function checkLastCard(p) {
-  if (isFinalTurn()) return; // no re-trigger on final turns
+  if (isFinalTurn()) return;
   const down = [0,1,2,3,4,5].filter(i => !p.faceUp.has(i));
   if (down.length === 0 && !state.ended) {
     state.ended = true;
@@ -242,21 +227,6 @@ function aiReplace() {
   const down = [0,1,2,3,4,5].filter(i => !p.faceUp.has(i));
   const idx = down.length ? down[Math.floor(Math.random() * down.length)] : Math.floor(Math.random() * 6);
   replace(idx);
-}
-
-function aiAction() {
-  if (state.showAll) return;
-  const p = state.players[state.current];
-  const down = [0,1,2,3,4,5].filter(i => !p.faceUp.has(i));
-  if (down.length > 0 && down.length <= 2 && Math.random() < 0.4) {
-    flipCard(down[0]);
-    if (state.ended && !isFinalTurn()) return;
-  }
-  if (!isFinalTurn() && Math.random() < 0.2) {
-    knock();
-  } else {
-    advanceTurn();
-  }
 }
 
 function advanceTurn() {
@@ -281,7 +251,7 @@ function advanceTurn() {
   }
   render();
   if (!state.showAll) {
-    setMessage(`${state.players[state.current].name}'s turn${isFinalTurn() ? ' (final — no knock)' : ''}.`);
+    setMessage(`${state.players[state.current].name}'s turn${isFinalTurn() ? ' (final)' : ''}.`);
     maybeAI();
   }
 }
@@ -305,11 +275,13 @@ function maybeAI() {
 }
 
 function knock() {
-  if (state.phase !== 'action' || state.showAll || state.ended) return;
+  // Knock is no longer a free post-replace action; round ends by last-card reveal or deck empty.
+  // Kept for compatibility but disabled in normal flow.
+  if (state.phase !== 'action' || state.showAll || state.ended || isFinalTurn()) return;
   state.ended = true;
   state.endingPlayer = state.current;
   state.finalTurnsLeft = state.players.length - 1;
-  setMessage(`${state.players[state.current].name} knocks! Other players get one final turn (draw/replace/flip only).`);
+  setMessage(`${state.players[state.current].name} knocks! Other players get one final turn.`);
   render();
   setTimeout(() => advanceTurn(), 600);
 }
@@ -332,7 +304,7 @@ document.getElementById('startBtn').onclick = startGame;
 document.getElementById('drawDeck').onclick = () => drawFrom('deck');
 document.getElementById('drawDiscard').onclick = () => drawFrom('discard');
 document.getElementById('knockBtn').onclick = knock;
-document.getElementById('passBtn').onclick = () => { if (state.phase === 'action' && !state.showAll) advanceTurn(); };
+document.getElementById('passBtn').onclick = () => {}; // auto-advance
 document.getElementById('newGameBtn').onclick = () => {
   document.getElementById('results').classList.add('hidden');
   document.getElementById('setup').classList.remove('hidden');

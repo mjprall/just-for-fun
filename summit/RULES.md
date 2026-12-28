@@ -25,26 +25,22 @@ Lower total is better.
 5. **The suit of the starter card is trump for the round.**
 
 ## Turn Sequence
-Players take turns clockwise. On your turn:
+Players take turns clockwise. A turn is a single action:
 
 1. **Draw** — Take the top card of the draw pile **or** the top card of the discard pile.
 2. **Replace** — Swap the drawn card with any one card in your mountain. Place the card you removed face-up on the discard pile.
    - If you replace a **face-up** card, the new card stays **face-up**.
    - If you replace a **face-down** card, the new card starts **face-down**.
-3. **Flip** (optional) — You may reveal one or more of your face-down cards (turn them face-up without replacing them).
-4. **End the round** (optional, normal turns only) — After your action you may:
-   - **Knock**, or
-   - Flip your final face-down card.
-   
-   Either action ends the round.
+3. **Turn ends.** Play passes to the next player.
 
-### Final turns
-When a player knocks or flips their last face-down card:
-- Every **other** player gets **one final normal turn** (draw, replace, and optional flips).
-- On a final turn you may **not** knock or otherwise end the round again.
-- After all final turns are complete, any cards still face-down are revealed automatically for scoring.
+There is no free flip phase after the replace. You may not reveal additional cards on the same turn.
 
-The round also ends if the draw pile is exhausted (same final-turn rule applies).
+### Ending the round
+The round ends when:
+- A player replaces in such a way that all of their cards are face-up (their last face-down card is revealed by the replace), or
+- The draw pile is exhausted.
+
+When the round ends, every **other** player gets **one final normal turn** (draw + replace only). After those final turns, any cards still face-down are revealed automatically for scoring.
 
 ## Scoring
 Reveal all mountains and total each player’s points with these modifiers:
@@ -91,4 +87,4 @@ Final score: 0.
 - **Partnership:** Play with partners (2v2).
 
 ## Design Notes
-The 3-2-1 pyramid fits the name Summit. Two cards start face-up. Replacing a face-up card keeps the new card face-up; replacing a face-down card leaves the new card face-down. Flipping means revealing a face-down card without replacing it. Final turns are normal draw/replace/flip turns with no ability to knock or re-end the round. Best of 5 is the recommended match length; 100-point cumulative is available for longer sessions.
+The 3-2-1 pyramid fits the name Summit. Two cards start face-up. A turn is draw + replace, then the next player. Replacing a face-up card keeps the new card face-up; replacing a face-down card leaves the new card face-down. The round ends when a player has no face-down cards left or the deck is empty. Best of 5 is the recommended match length.
