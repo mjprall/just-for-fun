@@ -3,7 +3,7 @@ const SUITS = ['♠','♥','♦','♣'];
 const VALUES = {A:1,'2':2,'3':3,'4':4,'5':5,'6':6,'7':7,'8':8,'9':9,'10':10,J:10,Q:10,K:10};
 
 let state = {};
-let lastSetup = null; // { n, types: ['human'|'computer', ...] }
+let lastSetup = null;
 
 function makeDeck() {
   const d = [];
@@ -26,7 +26,8 @@ function cardHTML(c, faceUp, isTrump) {
 function isPair(cards) { return cards.length === 2 && cards[0].r === cards[1].r; }
 function isThree(cards) { return cards.length === 3 && new Set(cards.map(c => c.r)).size === 1; }
 function isRun(cards) {
-  if (cards.length !== 3 || new Set(cards.map(c => c.s)).size !== 1) return false;
+  // Any-suit consecutive run
+  if (cards.length !== 3) return false;
   const idx = cards.map(c => RANKS.indexOf(c.r)).sort((a,b) => a-b);
   return idx[2] - idx[0] === 2 && idx[1] - idx[0] === 1;
 }
@@ -181,9 +182,12 @@ function render() {
     mountains.appendChild(area);
   });
 
-  const isHumanTurn = !showAll && !players[current].isComputer && phase !== 'choose';
-  document.getElementById('drawDeck').disabled = !isHumanTurn || phase !== 'draw' || !deck.length;
-  document.getElementById('drawDiscard').disabled = !isHumanTurn || phase !== 'draw' || !discard.length;
+  const isHuman = !showAll && !players[current].isComputer && phase !== 'choose';
+  document.getElementById('drawDeck').disabled = !isHuman || phase !== 'draw' || !deck.length;
+  document.getElementById('drawDiscard').disabled = !isHuman || phase !== 'draw' || !discard.length;
+  // Knock and End Turn available after replace, knock disabled on final turns
+  document.getElementById('knockBtn').disabled = !isHuman || phase !== 'action' || isFinalTurn();
+  document.getElementById('endTurnBtn').disabled = !isHuman || phase !== 'action';
 
   let status = '';
   if (showAll) {
@@ -273,10 +277,13 @@ function replace(idx) {
     return;
   }
 
-  setMessage(isFinalTurn() ? 'Final turn complete.' : 'Replaced. Passing turn...');
-  setTimeout(() => {
-    if (!state.showAll) advanceTurn();
-  }, 700);
+  if (p.isComputer) {
+    setTimeout(() => aiAfterReplace(), 500);
+  } else {
+    setMessage(isFinalTurn()
+      ? 'Final turn: End Turn to finish.'
+      : 'Replaced. Knock to end the round, or End Turn.');
+  }
 }
 
 function aiReplace() {
@@ -286,10 +293,30 @@ function aiReplace() {
   replace(idx);
 }
 
+function aiAfterReplace() {
+  if (state.showAll || state.ended) return;
+  if (!isFinalTurn() && Math.random() < 0.25) {
+    knock();
+  } else {
+    advanceTurn();
+  }
+}
+
+function knock() {
+  if (state.phase !== 'action' || state.showAll || state.ended || isFinalTurn()) return;
+  const p = state.players[state.current];
+  state.ended = true;
+  state.endingPlayer = state.current;
+  state.finalTurnsLeft = state.players.length - 1;
+  state.endReason = `${p.name} knocked`;
+  setMessage(`${state.endReason}. Other players get one final turn.`);
+  render();
+  setTimeout(() => advanceTurn(), 700);
+}
+
 function advanceTurn() {
   if (state.showAll) return;
 
-  // If round already ended, this advance is a final turn for the next player
   if (state.ended) {
     state.current = (state.current + 1) % state.players.length;
     if (state.current === state.endingPlayer || state.finalTurnsLeft <= 0) {
@@ -312,9 +339,7 @@ function advanceTurn() {
     state.endingPlayer = -1;
     state.finalTurnsLeft = state.players.length;
     state.endReason = 'Deck empty';
-    setMessage('Deck empty. Final turns for everyone.');
     render();
-    // Give the next player (current) their final turn immediately
     setMessage(`${state.players[state.current].name}'s FINAL TURN (deck empty).`);
     maybeAI();
     return;
@@ -361,6 +386,10 @@ function finishRound() {
 document.getElementById('startBtn').onclick = startGame;
 document.getElementById('drawDeck').onclick = () => drawFrom('deck');
 document.getElementById('drawDiscard').onclick = () => drawFrom('discard');
+document.getElementById('knockBtn').onclick = knock;
+document.getElementById('endTurnBtn').onclick = () => {
+  if (state.phase === 'action' && !state.showAll) advanceTurn();
+};
 document.getElementById('newRoundBtn').onclick = newRound;
 document.getElementById('newGameBtn').onclick = () => {
   document.getElementById('results').classList.add('hidden');

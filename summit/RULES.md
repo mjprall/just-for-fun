@@ -25,26 +25,31 @@ Lower total is better.
 5. **The suit of the starter card is trump for the round.**
 
 ## Turn Sequence
-Players take turns clockwise. A turn is a single action:
+Players take turns clockwise.
 
 1. **Draw** — Take the top card of the draw pile **or** the top card of the discard pile.
 2. **Replace** — Swap the drawn card with any one card in your mountain. Place the card you removed face-up on the discard pile.
    - The new card in your mountain becomes **face-up** and stays visible to everyone.
-3. **Turn ends.** Play passes to the next player.
+3. **Choose:**
+   - **Knock** — End the round. Every other player gets one final turn, then scoring begins.
+   - **End Turn** — Pass to the next player.
 
 All face-up cards (starting choices and every card you replace) remain face-up and visible to all players for the rest of the round.
 
 ### Ending the round
-The round ends when a player replaces their last face-down card (all 6 cards are face-up). Every other player then gets one final turn (draw + replace). After those final turns, any cards still face-down are revealed for scoring.
+The round ends when:
+- A player **knocks** after their replace, or
+- A player replaces their last face-down card (all 6 cards are face-up), or
+- The draw pile is exhausted.
 
-The round also ends if the draw pile is exhausted.
+In every case, every **other** player gets one final turn (draw + replace, no knock), then scoring begins.
 
 ## Scoring
 Reveal all mountains and total each player’s points with these modifiers:
 
 - **Bottom row (3 cards)**
   - Three-of-a-kind → those three cards score **0**.
-  - Run of three (consecutive ranks, same suit) → those three cards score **0**.
+  - Run of three (consecutive ranks, **any suits**) → those three cards score **0**.
 - **Middle row (2 cards)**
   - Pair → those two cards score **0**.
 - **Top card** — no meld possible.
@@ -54,7 +59,7 @@ Lowest score wins the round.
 
 ### Example Scoring
 A pyramid containing:
-- Bottom row: 5♣, 6♣, 7♣ (run) → 0
+- Bottom row: 5♣, 6♥, 7♦ (any-suit run) → 0
 - Middle row: K♠, K♥ (pair) → 0
 - Top: 5♥ (trump) → 0
 
@@ -77,10 +82,10 @@ Final score: 0.
 
 ## Variations
 - **Longer games:** Use a larger pyramid (4-3-2-1).
-- **Any-suit runs:** Allow consecutive ranks of mixed suits to count as a run.
+- **Same-suit runs:** Require the bottom-row run to be the same suit.
 - **Diagonals:** Allow diagonal melds.
 - **Aces:** High in some comparisons, low in scoring.
 - **Partnership:** Play with partners (2v2).
 
 ## Design Notes
-The 3-2-1 pyramid fits the name Summit. Two cards start face-up. Every card you replace becomes face-up and stays visible to everyone. The round ends when a player has no face-down cards left. Best of 5 is the recommended match length.
+The 3-2-1 pyramid fits the name Summit. Two cards start face-up. Every card you replace becomes face-up and stays visible to everyone. Bottom-row runs are consecutive ranks of any suit. After replacing you may knock or end your turn. Best of 5 is the recommended match length.
