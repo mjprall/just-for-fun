@@ -10,7 +10,7 @@ node summit/check-alignment.js
 
 ## Current rules (must match all three)
 
-- **Bottom run** — consecutive ranks, any suits. Trump is wild (can fill a gap or stand in for a rank).
+- **Bottom run** — consecutive ranks, any suits, **in order left to right** (ascending or descending). Trump is wild (can fill a gap or stand in for a rank). Order still matters with wilds.
 - **Three-of-a-kind** — bottom row scores 0.
 - **Middle pair** — scores 0.
 - **Trump** — every trump in the mountain scores 0.

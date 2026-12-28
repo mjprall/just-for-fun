@@ -26,20 +26,31 @@ function cardHTML(c, faceUp, isTrump) {
 function isPair(cards) { return cards.length === 2 && cards[0].r === cards[1].r; }
 function isThree(cards) { return cards.length === 3 && new Set(cards.map(c => c.r)).size === 1; }
 
-function isRun(cards, trump) {
-  if (cards.length !== 3) return false;
-  const wilds = cards.filter(c => c.s === trump);
-  const naturals = cards.filter(c => c.s !== trump);
-  if (wilds.length >= 2) return true;
-  if (wilds.length === 1) {
-    if (naturals.length < 2) return false;
-    const a = RANKS.indexOf(naturals[0].r);
-    const b = RANKS.indexOf(naturals[1].r);
-    if (a === b) return false;
-    return Math.abs(b - a) <= 2;
+function isOrderedRun(ranks, step) {
+  // ranks: array of numbers or null (wild). Must form a strict sequence with given step.
+  let expect = null;
+  for (const r of ranks) {
+    if (r === null) {
+      if (expect !== null) expect += step;
+      continue;
+    }
+    if (expect === null) {
+      expect = r + step;
+      continue;
+    }
+    if (r !== expect) return false;
+    expect = r + step;
   }
-  const idx = cards.map(c => RANKS.indexOf(c.r)).sort((a,b) => a-b);
-  return idx[2] - idx[0] === 2 && idx[1] - idx[0] === 1;
+  return true;
+}
+
+function isRun(cards, trump) {
+  // Bottom run: consecutive ranks, any suits, must be in order left-to-right
+  // (ascending or descending). Trump is wild and can fill a gap or extend.
+  if (cards.length !== 3) return false;
+  const ranks = cards.map(c => c.s === trump ? null : RANKS.indexOf(c.r));
+  if (ranks.every(r => r === null)) return true; // three wilds
+  return isOrderedRun(ranks, 1) || isOrderedRun(ranks, -1);
 }
 
 function scorePlayer(p, trump) {
@@ -147,7 +158,6 @@ function isFinalTurn() {
 
 function canTakeDiscard() {
   if (!state.discard.length) return false;
-  // First player cannot take the opening discard on their first turn
   if (state.firstPlayerTurn && state.current === 0) return false;
   return true;
 }

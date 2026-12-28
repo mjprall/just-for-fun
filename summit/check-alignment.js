@@ -27,8 +27,8 @@ function check(name, pass, detail = '') {
 check('Ace = 1', /A:\s*1/.test(play) || /A:1/.test(play));
 check('Face cards = 10', /J:\s*10/.test(play) && /Q:\s*10/.test(play) && /K:\s*10/.test(play));
 check('Three-of-a-kind scores 0', /isThree/.test(play) && /isThree\(bottom\)/.test(play));
-check('Any-suit run scores 0', /isRun/.test(play) && /isRun\(bottom/.test(play) && /any suits|any-suit|consecutive/.test(rules));
-check('Trump wild in bottom runs', /wilds\.length/.test(play) && /trump is wild|Trump is wild/.test(rules));
+check('Ordered run scores 0', /isOrderedRun/.test(play) && /isRun\(bottom/.test(play) && /in order left to right/.test(rules));
+check('Trump wild in bottom runs', /trump \? null/.test(play) && /trump is wild|Trump is wild/.test(rules));
 check('Middle pair scores 0', /isPair/.test(play) && /isPair\(mid\)/.test(play));
 check('Trump scores 0', /!== trump/.test(play));
 
@@ -45,7 +45,7 @@ check('Last face-down flip ends round', /down\.length === 0/.test(play) && /flip
 check('Others get final turn', /finalTurnsLeft = state\.players\.length - 1/.test(play));
 
 // Tutorial consistency
-check('Tutorial: any-suit runs', /any suits/.test(tutorial) || /any-suit/.test(tutorial));
+check('Tutorial: ordered runs', /in order left to right/.test(tutorial));
 check('Tutorial: trump wild', /wild/.test(tutorial));
 check('Tutorial: no knock', !/knocking/.test(tutorial) && !/Knock/.test(tutorial));
 check('Tutorial: first-player discard lock', /cannot.*opening discard|First player exception/.test(tutorial));

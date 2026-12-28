@@ -56,17 +56,18 @@ const steps = [
         </div>
       </div>
       <div class="example">
-        <strong>Bottom row of 3 — run of three (any suits, consecutive) → 0</strong>
+        <strong>Bottom row of 3 — run in order left to right (any suits) → 0</strong>
         <div class="pyramid" style="max-width:280px;">
           <div class="pyramid-row"><div class="card meld">5♣</div><div class="card meld">6♥</div><div class="card meld">7♦</div></div>
         </div>
+        <p>Ascending order. Descending (7-6-5) also counts.</p>
       </div>
       <div class="example">
-        <strong>Bottom row — trump is wild in runs</strong>
+        <strong>Trump is wild, but order still matters</strong>
         <div class="pyramid" style="max-width:280px;">
-          <div class="pyramid-row"><div class="card meld">5♣</div><div class="card trump meld">K♥</div><div class="card meld">7♦</div></div>
+          <div class="pyramid-row"><div class="card meld">5♣</div><div class="card meld">6♦</div><div class="card trump meld">K♥</div></div>
         </div>
-        <p>Trump fills the gap (5-6-7).</p>
+        <p>5-6-trump is in order (wild completes 5-6-7). 6-trump-7 is <em>not</em> in order.</p>
       </div>
       <div class="example">
         <strong>Middle row of 2 — pair → 0</strong>
@@ -82,7 +83,7 @@ const steps = [
       <h2>Trump (Euchre)</h2>
       <p>The suit of the starter discard card is <strong>trump</strong> for the entire round.</p>
       <p>Every trump card in your mountain scores <strong>0</strong> instead of its normal value.</p>
-      <p>Trump is also <strong>wild</strong> in bottom-row runs — it can fill a gap or stand in for a missing rank.</p>
+      <p>Trump is also <strong>wild</strong> in bottom-row runs — it can fill a gap or stand in for a missing rank. The run must still be in order left to right.</p>
       <div class="example" style="text-align:center;">
         <div class="card trump" style="display:inline-flex; width:90px; margin:0 0.5rem;">K♥</div>
         <div class="card" style="display:inline-flex; width:90px; margin:0 0.5rem;">K♠</div>
@@ -97,7 +98,7 @@ const steps = [
       <p>At the end of the round, reveal everything and add up your pyramid with these modifiers:</p>
       <ul>
         <li>Bottom row three-of-a-kind → 0</li>
-        <li>Bottom row run of three (any suits, consecutive; trump is wild) → 0</li>
+        <li>Bottom row run of three (in order left to right, any suits; trump is wild) → 0</li>
         <li>Middle row pair → 0</li>
         <li>Each trump card → 0</li>
       </ul>
