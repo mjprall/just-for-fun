@@ -10,7 +10,7 @@ const steps = [
         <li><strong>Euchre</strong> — a rotating trump suit that is powerful and wild in runs</li>
       </ul>
       <p>2–4 players · standard 52-card deck · lowest score wins.</p>
-      <p>Click the steps above to walk through the rules interactively.</p>
+      <p><a href="play.html">Play now</a> or click the steps above to walk through the rules.</p>
     `
   },
   {
@@ -116,6 +116,34 @@ const steps = [
         <p class="score">Score: 0</p>
       </div>
       <p>Lowest score wins the round. Play several rounds.</p>
+    `
+  },
+  {
+    title: "FAQ",
+    html: `
+      <h2>FAQ</h2>
+      <p><strong>Can I discard a drawn card without playing it?</strong><br>
+      Yes. After you draw, you may replace a mountain card or discard the drawn card. Discarding ends your turn without changing your mountain.</p>
+
+      <p><strong>Does a run have to be in order?</strong><br>
+      Yes. The bottom row must read ascending or descending left to right. 5-6-7 counts; 6-8-7 does not. Trump is wild but order still matters.</p>
+
+      <p><strong>Does the run have to be the same suit?</strong><br>
+      No. Any suits. Trump is wild in the run.</p>
+
+      <p><strong>Can the first player take the opening discard?</strong><br>
+      No. On the first turn, the first player must draw from the deck. After that, anyone may take the discard.</p>
+
+      <p><strong>When does the round end?</strong><br>
+      When a player replaces their last face-down card, or the deck runs out. Every other player then gets one final turn.</p>
+
+      <p><strong>Can I look at my face-down cards?</strong><br>
+      No. Only the two you chose at the start, plus any you have replaced, are known to you. Face-up cards are visible to everyone.</p>
+
+      <p><strong>How do we decide the match?</strong><br>
+      Best of 5 rounds is the standard. A 100-point cumulative variant is also common.</p>
+
+      <p><a href="play.html">Play now</a></p>
     `
   }
 ];
