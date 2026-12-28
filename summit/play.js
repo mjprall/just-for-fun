@@ -27,7 +27,6 @@ function isPair(cards) { return cards.length === 2 && cards[0].r === cards[1].r;
 function isThree(cards) { return cards.length === 3 && new Set(cards.map(c => c.r)).size === 1; }
 
 function isOrderedRun(ranks, step) {
-  // ranks: array of numbers or null (wild). Must form a strict sequence with given step.
   let expect = null;
   for (const r of ranks) {
     if (r === null) {
@@ -45,17 +44,14 @@ function isOrderedRun(ranks, step) {
 }
 
 function isRun(cards, trump) {
-  // Bottom run: consecutive ranks, any suits, must be in order left-to-right
-  // (ascending or descending). Trump is wild and can fill a gap or extend.
   if (cards.length !== 3) return false;
   const ranks = cards.map(c => c.s === trump ? null : RANKS.indexOf(c.r));
-  if (ranks.every(r => r === null)) return true; // three wilds
+  if (ranks.every(r => r === null)) return true;
   return isOrderedRun(ranks, 1) || isOrderedRun(ranks, -1);
 }
 
-function scorePlayer(p, trump) {
+function scoreMountain(m, trump) {
   let total = 0;
-  const m = p.mountain;
   const bottom = [m[3], m[4], m[5]];
   if (!(isThree(bottom) || isRun(bottom, trump))) {
     for (const c of bottom) if (c.s !== trump) total += VALUES[c.r];
@@ -66,6 +62,14 @@ function scorePlayer(p, trump) {
   }
   if (m[0].s !== trump) total += VALUES[m[0].r];
   return Math.max(0, total);
+}
+
+function scorePlayer(p, trump) {
+  return scoreMountain(p.mountain, trump);
+}
+
+function cardValue(c, trump) {
+  return c.s === trump ? 0 : VALUES[c.r];
 }
 
 function buildPlayerSelectors() {
@@ -90,7 +94,7 @@ function buildPlayerSelectors() {
 document.getElementById('numPlayers').onchange = buildPlayerSelectors;
 buildPlayerSelectors();
 
-function dealRound(n, types) {
+function dealRound(n, types, difficulty) {
   const deck = shuffle(makeDeck());
   const players = [];
   for (let i = 0; i < n; i++) {
@@ -125,7 +129,8 @@ function dealRound(n, types) {
     endingPlayer: null,
     endReason: '',
     showAll: false,
-    firstPlayerTurn: true
+    firstPlayerTurn: true,
+    difficulty: difficulty || 'medium'
   };
   document.getElementById('setup').classList.add('hidden');
   document.getElementById('results').classList.add('hidden');
@@ -143,13 +148,14 @@ function startGame() {
   const n = +document.getElementById('numPlayers').value;
   const typeSelects = document.querySelectorAll('.playerType');
   const types = Array.from(typeSelects).map(s => s.value);
-  lastSetup = { n, types };
-  dealRound(n, types);
+  const difficulty = document.getElementById('difficulty').value;
+  lastSetup = { n, types, difficulty };
+  dealRound(n, types, difficulty);
 }
 
 function newRound() {
   if (!lastSetup) return startGame();
-  dealRound(lastSetup.n, lastSetup.types);
+  dealRound(lastSetup.n, lastSetup.types, lastSetup.difficulty);
 }
 
 function isFinalTurn() {
@@ -163,7 +169,7 @@ function canTakeDiscard() {
 }
 
 function render() {
-  const { players, deck, discard, trump, current, phase, showAll, endReason } = state;
+  const { players, deck, discard, trump, current, phase, showAll, endReason, difficulty } = state;
   document.getElementById('deckCount').textContent = deck.length;
   const disc = discard[discard.length - 1];
   document.getElementById('discardPile').innerHTML = disc ? `${disc.r}${disc.s}` : 'Empty';
@@ -178,7 +184,7 @@ function render() {
     if (!showAll && pi === current) {
       tag = isFinalTurn() ? '(final turn)' : '(current)';
     }
-    area.innerHTML = `<strong>${p.name}</strong> ${p.isComputer ? '(AI)' : ''} ${tag}`;
+    area.innerHTML = `<strong>${p.name}</strong> ${p.isComputer ? `(AI · ${difficulty})` : ''} ${tag}`;
     const pyr = document.createElement('div');
     pyr.className = 'pyramid';
     const rows = [[0], [1,2], [3,4,5]];
@@ -315,10 +321,64 @@ function replace(idx) {
   }, 700);
 }
 
+function bestReplaceIndex(p, card, trump, difficulty) {
+  const candidates = [];
+  for (let i = 0; i < 6; i++) candidates.push(i);
+
+  if (difficulty === 'easy') {
+    const down = candidates.filter(i => !p.faceUp.has(i));
+    const pool = down.length ? down : candidates;
+    return pool[Math.floor(Math.random() * pool.length)];
+  }
+
+  // Score each possible replacement by resulting mountain score (lower is better).
+  // Prefer replacing face-up high non-trump cards, and completing melds.
+  let bestIdx = candidates[0];
+  let bestScore = Infinity;
+  const noise = difficulty === 'medium' ? 4 : 0;
+
+  for (const idx of candidates) {
+    const trial = p.mountain.map(c => ({...c}));
+    trial[idx] = {...card, idx};
+    let s = scoreMountain(trial, trump);
+    // Prefer not covering a trump or an already-good low card unless it completes a meld
+    const old = p.mountain[idx];
+    if (cardValue(old, trump) <= cardValue(card, trump) && s >= scoreMountain(p.mountain, trump)) {
+      s += 3;
+    }
+    if (noise && Math.random() < 0.25) s += Math.floor(Math.random() * noise);
+    if (s < bestScore || (s === bestScore && cardValue(old, trump) > cardValue(p.mountain[bestIdx], trump))) {
+      bestScore = s;
+      bestIdx = idx;
+    }
+  }
+  return bestIdx;
+}
+
+function shouldTakeDiscard(disc, p, trump, difficulty) {
+  if (!disc) return false;
+  if (difficulty === 'easy') {
+    return (disc.s === trump || VALUES[disc.r] <= 5) && Math.random() < 0.55;
+  }
+  // Take if it improves the best possible score
+  const current = scoreMountain(p.mountain, trump);
+  let best = current;
+  for (let i = 0; i < 6; i++) {
+    const trial = p.mountain.map(c => ({...c}));
+    trial[i] = {...disc, idx: i};
+    const s = scoreMountain(trial, trump);
+    if (s < best) best = s;
+  }
+  if (difficulty === 'medium') {
+    return best < current || (disc.s === trump && Math.random() < 0.6);
+  }
+  // Hard: take only if it strictly improves, or is trump and doesn't worsen much
+  return best < current || (disc.s === trump && best <= current + 2);
+}
+
 function aiReplace() {
   const p = state.players[state.current];
-  const down = [0,1,2,3,4,5].filter(i => !p.faceUp.has(i));
-  const idx = down.length ? down[Math.floor(Math.random() * down.length)] : Math.floor(Math.random() * 6);
+  const idx = bestReplaceIndex(p, state.drawn, state.trump, state.difficulty);
   replace(idx);
 }
 
@@ -368,7 +428,7 @@ function maybeAI() {
       if (state.showAll) return;
       const disc = state.discard[state.discard.length - 1];
       const canDiscard = canTakeDiscard();
-      if (canDiscard && disc && (disc.s === state.trump || VALUES[disc.r] <= 5) && Math.random() < 0.55) {
+      if (canDiscard && shouldTakeDiscard(disc, p, state.trump, state.difficulty)) {
         drawFrom('discard');
       } else if (state.deck.length) {
         drawFrom('deck');
