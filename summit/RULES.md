@@ -20,7 +20,7 @@ Lower total is better.
    - Bottom row: 3 cards
    - Middle row: 2 cards
    - Top: 1 card
-3. Each player chooses **any 2** of their cards and turns them face-up. These 2 cards stay face-up. The other 4 cards remain face-down and unknown to their owner until revealed by play.
+3. Each player chooses **any 2** of their cards and turns them face-up. These 2 cards stay face-up for everyone.
 4. Place the remaining cards face-down as the draw pile. Flip the top card face-up to start the discard pile.
 5. **The suit of the starter card is trump for the round.**
 
@@ -29,18 +29,15 @@ Players take turns clockwise. A turn is a single action:
 
 1. **Draw** — Take the top card of the draw pile **or** the top card of the discard pile.
 2. **Replace** — Swap the drawn card with any one card in your mountain. Place the card you removed face-up on the discard pile.
-   - If you replace a **face-up** card, the new card stays **face-up**.
-   - If you replace a **face-down** card, the new card starts **face-down**.
+   - The new card in your mountain becomes **face-up** and stays visible to everyone.
 3. **Turn ends.** Play passes to the next player.
 
-There is no free flip phase after the replace. You may not reveal additional cards on the same turn.
+All face-up cards (starting choices and every card you replace) remain face-up and visible to all players for the rest of the round.
 
 ### Ending the round
-The round ends when:
-- A player replaces in such a way that all of their cards are face-up (their last face-down card is revealed by the replace), or
-- The draw pile is exhausted.
+The round ends when a player replaces their last face-down card (all 6 cards are face-up). Every other player then gets one final turn (draw + replace). After those final turns, any cards still face-down are revealed for scoring.
 
-When the round ends, every **other** player gets **one final normal turn** (draw + replace only). After those final turns, any cards still face-down are revealed automatically for scoring.
+The round also ends if the draw pile is exhausted.
 
 ## Scoring
 Reveal all mountains and total each player’s points with these modifiers:
@@ -74,7 +71,6 @@ Final score: 0.
 **Variant: 100-point cumulative**
 - Play until any player’s cumulative score reaches **100**.
 - The player with the **lowest** cumulative score at that moment wins.
-- Typical round scores are ~15–25, so most matches last 5–7 rounds.
 
 **Hybrid (optional)**
 - Play best of 5 **or** until someone reaches 100, whichever comes first.
@@ -87,4 +83,4 @@ Final score: 0.
 - **Partnership:** Play with partners (2v2).
 
 ## Design Notes
-The 3-2-1 pyramid fits the name Summit. Two cards start face-up. A turn is draw + replace, then the next player. Replacing a face-up card keeps the new card face-up; replacing a face-down card leaves the new card face-down. The round ends when a player has no face-down cards left or the deck is empty. Best of 5 is the recommended match length.
+The 3-2-1 pyramid fits the name Summit. Two cards start face-up. Every card you replace becomes face-up and stays visible to everyone. The round ends when a player has no face-down cards left. Best of 5 is the recommended match length.

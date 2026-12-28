@@ -139,16 +139,13 @@ function render() {
       row.className = 'row';
       rowIdxs.forEach(idx => {
         const c = p.mountain[idx];
-        // Always show any face-up card to everyone.
-        // Additionally, the current human sees their own known (previously replaced) cards.
-        const isPublicFaceUp = p.faceUp.has(idx);
-        const isOwnKnown = (pi === current && !p.isComputer && p.known.has(idx));
-        const showFace = showAll || isPublicFaceUp || isOwnKnown;
+        // Face-up cards are always public to everyone, every turn.
+        const showFace = showAll || p.faceUp.has(idx);
         const isTrump = c.s === trump;
         const el = document.createElement('div');
         el.innerHTML = cardHTML({...c, idx}, showFace, isTrump);
         const cardEl = el.firstChild;
-        if (isPublicFaceUp) cardEl.classList.add('public');
+        if (p.faceUp.has(idx)) cardEl.classList.add('public');
         if (!showAll && pi === current && !p.isComputer) {
           if (phase === 'choose') {
             cardEl.onclick = () => chooseStart(idx);
@@ -187,11 +184,10 @@ function chooseStart(idx) {
   const p = state.players[state.current];
   if (p.faceUp.has(idx)) {
     p.faceUp.delete(idx);
-    p.known.delete(idx);
   } else if (p.faceUp.size < 2) {
     p.faceUp.add(idx);
-    p.known.add(idx);
   }
+  p.known = new Set(p.faceUp);
   render();
   if (p.faceUp.size === 2) {
     p.needsChoice = false;
@@ -236,41 +232,32 @@ function drawFrom(source) {
 function replace(idx) {
   if (state.phase !== 'replace' || !state.drawn || state.showAll) return;
   const p = state.players[state.current];
-  const wasFaceUp = p.faceUp.has(idx);
   const old = p.mountain[idx];
   p.mountain[idx] = {...state.drawn, idx};
+  // Every replaced card becomes face-up and stays public for everyone
+  p.faceUp.add(idx);
   p.known.add(idx);
-  // Face-up positions stay public face-up for everyone
-  if (wasFaceUp) {
-    p.faceUp.add(idx);
-  } else {
-    p.faceUp.delete(idx);
-  }
   state.discard.push(old);
   state.drawn = null;
   state.phase = 'action';
   render();
 
-  if (!isFinalTurn()) checkLastCard(p);
-  if (state.ended && !isFinalTurn()) return;
-
-  setMessage(isFinalTurn() ? 'Final turn complete.' : 'Replaced. Passing turn...');
-  setTimeout(() => {
-    if (!state.showAll) advanceTurn();
-  }, 700);
-}
-
-function checkLastCard(p) {
-  if (isFinalTurn()) return;
+  // If this was the last face-down card, end the round
   const down = [0,1,2,3,4,5].filter(i => !p.faceUp.has(i));
   if (down.length === 0 && !state.ended) {
     state.ended = true;
     state.endingPlayer = state.current;
     state.finalTurnsLeft = state.players.length - 1;
-    setMessage(`${p.name} revealed their last card! Other players get one final turn.`);
+    setMessage(`${p.name} flipped their last card! Other players get one final turn.`);
     render();
-    setTimeout(() => advanceTurn(), 800);
+    setTimeout(() => advanceTurn(), 900);
+    return;
   }
+
+  setMessage(isFinalTurn() ? 'Final turn complete.' : 'Replaced. Passing turn...');
+  setTimeout(() => {
+    if (!state.showAll) advanceTurn();
+  }, 700);
 }
 
 function aiReplace() {
