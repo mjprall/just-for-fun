@@ -32,13 +32,19 @@ Players take turns clockwise. On your turn:
    - If you replace a **face-up** card, the new card stays **face-up**.
    - If you replace a **face-down** card, the new card starts **face-down**.
 3. **Flip** (optional) — You may reveal one or more of your face-down cards (turn them face-up without replacing them).
-4. **End the round** (optional) — After your action you may:
+4. **End the round** (optional, normal turns only) — After your action you may:
    - **Knock**, or
    - Flip your final face-down card.
    
-   Either action ends the round. Every other player gets one final turn, then scoring begins.
+   Either action ends the round.
 
-The round also ends if the draw pile is exhausted.
+### Final turns
+When a player knocks or flips their last face-down card:
+- Every **other** player gets **one final normal turn** (draw, replace, and optional flips).
+- On a final turn you may **not** knock or otherwise end the round again.
+- After all final turns are complete, any cards still face-down are revealed automatically for scoring.
+
+The round also ends if the draw pile is exhausted (same final-turn rule applies).
 
 ## Scoring
 Reveal all mountains and total each player’s points with these modifiers:
@@ -69,4 +75,4 @@ Final score: 0.
 - **Partnership:** Play with partners (2v2).
 
 ## Design Notes
-The 3-2-1 pyramid fits the name Summit. Two cards start face-up. Replacing a face-up card keeps the new card face-up; replacing a face-down card leaves the new card face-down. Flipping means revealing a face-down card without replacing it. Turning your final card face-up or knocking both end the round.
+The 3-2-1 pyramid fits the name Summit. Two cards start face-up. Replacing a face-up card keeps the new card face-up; replacing a face-down card leaves the new card face-down. Flipping means revealing a face-down card without replacing it. Final turns are normal draw/replace/flip turns with no ability to knock or re-end the round.
