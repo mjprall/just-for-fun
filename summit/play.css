@@ -57,6 +57,7 @@ button:disabled { opacity: 0.4; cursor: not-allowed; }
 }
 .card.face-down { background: repeating-linear-gradient(45deg, #1e293b, #1e293b 8px, #334155 8px, #334155 16px); color: transparent; }
 .card.trump { border-color: var(--accent2); box-shadow: 0 0 8px rgba(245,158,11,0.5); }
+.card.public { border-color: var(--success); }
 .card.selected { border-color: var(--accent); transform: translateY(-4px); }
 .card.hearts, .card.diams { color: #f87171; }
 .controls { margin-top: 1.5rem; display: flex; gap: 0.5rem; flex-wrap: wrap; justify-content: center; }

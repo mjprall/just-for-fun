@@ -92,7 +92,6 @@ function startGame() {
   const trumpCard = deck.pop();
   const trump = trumpCard.s;
   const discard = [trumpCard];
-  // First human who needs to choose, or 0 if all computers
   let chooser = players.findIndex(p => p.needsChoice);
   if (chooser < 0) chooser = 0;
   state = {
@@ -140,12 +139,16 @@ function render() {
       row.className = 'row';
       rowIdxs.forEach(idx => {
         const c = p.mountain[idx];
-        // Public face-up always visible. Current human also sees their known cards.
-        const faceUp = showAll || p.faceUp.has(idx) || (pi === current && !p.isComputer && p.known.has(idx));
+        // Always show any face-up card to everyone.
+        // Additionally, the current human sees their own known (previously replaced) cards.
+        const isPublicFaceUp = p.faceUp.has(idx);
+        const isOwnKnown = (pi === current && !p.isComputer && p.known.has(idx));
+        const showFace = showAll || isPublicFaceUp || isOwnKnown;
         const isTrump = c.s === trump;
         const el = document.createElement('div');
-        el.innerHTML = cardHTML({...c, idx}, faceUp, isTrump);
+        el.innerHTML = cardHTML({...c, idx}, showFace, isTrump);
         const cardEl = el.firstChild;
+        if (isPublicFaceUp) cardEl.classList.add('public');
         if (!showAll && pi === current && !p.isComputer) {
           if (phase === 'choose') {
             cardEl.onclick = () => chooseStart(idx);
@@ -192,14 +195,12 @@ function chooseStart(idx) {
   render();
   if (p.faceUp.size === 2) {
     p.needsChoice = false;
-    // Find next human who still needs to choose
     const next = state.players.findIndex((pl, i) => pl.needsChoice && i !== state.current);
     if (next >= 0) {
       state.current = next;
       setMessage(`${state.players[next].name}: click 2 cards to turn face-up to start.`);
       render();
     } else {
-      // All chosen — start normal play with player 0
       state.phase = 'draw';
       state.current = 0;
       setMessage(`${state.players[0].name}'s turn. Draw a card.`);
@@ -239,7 +240,7 @@ function replace(idx) {
   const old = p.mountain[idx];
   p.mountain[idx] = {...state.drawn, idx};
   p.known.add(idx);
-  // Face-up positions stay face-up for everyone; face-down replacements start face-down
+  // Face-up positions stay public face-up for everyone
   if (wasFaceUp) {
     p.faceUp.add(idx);
   } else {
