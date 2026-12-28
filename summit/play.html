@@ -39,16 +39,18 @@
       <div class="controls">
         <button id="drawDeck" class="primary">Draw from Deck</button>
         <button id="drawDiscard">Take Discard</button>
-        <button id="knockBtn">Knock</button>
-        <button id="passBtn">End Turn</button>
       </div>
       <div id="message" class="message"></div>
     </div>
 
     <div id="results" class="panel hidden">
       <h2>Round Over</h2>
+      <div id="endReason" class="message"></div>
       <div id="scoreboard"></div>
-      <button id="newGameBtn" class="primary">New Game</button>
+      <div class="controls">
+        <button id="newRoundBtn" class="primary">New Round</button>
+        <button id="newGameBtn">New Game</button>
+      </div>
     </div>
   </div>
   <script src="play.js"></script>
