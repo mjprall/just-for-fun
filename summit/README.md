@@ -1,7 +1,9 @@
 # Summit
 
-A card game blending the layout and low-score goal of Golf, the melds of Rummy, the trump of Euchre, and optional direct challenges from War.
+A card game blending Golf, Rummy, and Euchre.
 
-**[Play the interactive tutorial](https://mjprall.github.io/just-for-fun/summit/)**
+- **[Play the game](play.html)** (hot-seat, 2–4 players)
+- **[Interactive tutorial](index.html)**
+- **[Full rules](RULES.md)**
 
-Full rules: [RULES.md](RULES.md)
+Live: https://mjprall.github.io/just-for-fun/summit/play.html

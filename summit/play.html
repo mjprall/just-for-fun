@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Summit — Play</title>
+  <link rel="stylesheet" href="play.css">
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>Summit</h1>
+      <p class="tagline">Playable · 2–4 players</p>
+    </header>
+
+    <div id="setup" class="panel">
+      <h2>New Game</h2>
+      <label>Players:
+        <select id="numPlayers">
+          <option value="2">2</option>
+          <option value="3" selected>3</option>
+          <option value="4">4</option>
+        </select>
+      </label>
+      <button id="startBtn" class="primary">Deal</button>
+      <p><a href="index.html">Rules tutorial</a> · <a href="RULES.md">Full rules</a></p>
+    </div>
+
+    <div id="game" class="hidden">
+      <div class="status" id="status"></div>
+      <div class="table">
+        <div class="piles">
+          <div class="pile" id="deckPile">Deck<br><span id="deckCount">0</span></div>
+          <div class="pile discard" id="discardPile">Discard</div>
+        </div>
+        <div id="mountains"></div>
+      </div>
+      <div class="controls">
+        <button id="drawDeck" class="primary">Draw from Deck</button>
+        <button id="drawDiscard">Take Discard</button>
+        <button id="knockBtn">Knock</button>
+        <button id="endRoundBtn">Flip Last Card & End</button>
+      </div>
+      <div id="message" class="message"></div>
+    </div>
+
+    <div id="results" class="panel hidden">
+      <h2>Round Over</h2>
+      <div id="scoreboard"></div>
+      <button id="newGameBtn" class="primary">New Game</button>
+    </div>
+  </div>
+  <script src="play.js"></script>
+</body>
+</html>
