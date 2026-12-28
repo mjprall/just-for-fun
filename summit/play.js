@@ -72,6 +72,17 @@ function cardValue(c, trump) {
   return c.s === trump ? 0 : VALUES[c.r];
 }
 
+function setButton(id, enabled) {
+  const el = document.getElementById(id);
+  if (!el) return;
+  if (enabled) {
+    el.disabled = false;
+    el.removeAttribute('disabled');
+  } else {
+    el.disabled = true;
+  }
+}
+
 function buildPlayerSelectors() {
   const n = +document.getElementById('numPlayers').value;
   const container = document.getElementById('playerSetup');
@@ -216,10 +227,10 @@ function render() {
     mountains.appendChild(area);
   });
 
-  const isHuman = !showAll && !players[current].isComputer && phase !== 'choose';
-  document.getElementById('drawDeck').disabled = !isHuman || phase !== 'draw' || !deck.length;
-  document.getElementById('drawDiscard').disabled = !isHuman || phase !== 'draw' || !canTakeDiscard();
-  document.getElementById('discardDrawn').disabled = !isHuman || phase !== 'replace' || !state.drawn;
+  const isHuman = !showAll && players[current] && !players[current].isComputer && phase !== 'choose';
+  setButton('drawDeck', isHuman && phase === 'draw' && deck.length > 0);
+  setButton('drawDiscard', isHuman && phase === 'draw' && canTakeDiscard());
+  setButton('discardDrawn', isHuman && phase === 'replace' && !!state.drawn);
 
   let status = '';
   if (showAll) {
@@ -397,7 +408,6 @@ function aiAfterDraw() {
   const best = bestReplaceScore(p, card, state.trump);
   const diff = state.difficulty;
 
-  // Discard if the card doesn't improve the mountain
   if (diff !== 'easy' && best >= current) {
     if (diff === 'hard' || Math.random() < 0.7) {
       discardDrawn();
@@ -492,3 +502,5 @@ document.getElementById('newGameBtn').onclick = () => {
   document.getElementById('game').classList.add('hidden');
   buildPlayerSelectors();
 };
+
+setButton('discardDrawn', false);
