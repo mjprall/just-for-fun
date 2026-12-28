@@ -40,12 +40,18 @@ check('Knock ends round', /function knock\(/.test(play) && /finalTurnsLeft/.test
 check('Last face-down flip ends round', /checkLastCard/.test(play) && /down\.length === 0/.test(play));
 check('Others get final turn', /finalTurnsLeft = state\.players\.length - 1/.test(play));
 
-// #1 fixed: replacing a face-up card keeps the new card face-up
+// Replacing a face-up card keeps the new card face-up
 const keepsFaceUp = /wasFaceUp/.test(play) && /if \(wasFaceUp\)/.test(play) && /p\.faceUp\.add\(idx\)/.test(play);
 check('Replace face-up keeps new card face-up', keepsFaceUp);
 
-// Flip = reveal without replacing (still allowed for any face-down; documented)
-check('Flip means reveal without replacing', /Flip = reveal/.test(play) || /reveal a face-down/.test(play));
+// Flip = reveal without replacing
+check(
+  'Flip means reveal without replacing',
+  /Flip \(reveal without replacing\)/.test(play) || /reveal without replacing/.test(play) || /Flipped \(revealed\)/.test(play)
+);
+
+// Final turns cannot knock
+check('Knock disabled on final turns', /isFinalTurn\(\)/.test(play) && /knockBtn.*isFinalTurn/.test(play));
 
 const failed = checks.filter(c => !c.pass);
 console.log('\n' + (failed.length === 0 ? 'All checks passed.' : `${failed.length} check(s) failed.`));
