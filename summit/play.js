@@ -77,21 +77,28 @@ function startGame() {
     const mountain = [];
     for (let j = 0; j < 6; j++) mountain.push({...deck.pop(), idx: j});
     const faceUp = new Set();
-    while (faceUp.size < 2) faceUp.add(Math.floor(Math.random() * 6));
+    if (isComputer) {
+      while (faceUp.size < 2) faceUp.add(Math.floor(Math.random() * 6));
+    }
     players.push({
       name: isComputer ? `Computer ${i+1}` : `Player ${i+1}`,
       isComputer,
       mountain,
       faceUp,
-      known: new Set([...faceUp])
+      known: new Set([...faceUp]),
+      needsChoice: !isComputer
     });
   }
   const trumpCard = deck.pop();
   const trump = trumpCard.s;
   const discard = [trumpCard];
+  // First human who needs to choose, or 0 if all computers
+  let chooser = players.findIndex(p => p.needsChoice);
+  if (chooser < 0) chooser = 0;
   state = {
     players, deck, discard, trump, trumpCard,
-    current: 0, phase: 'draw', drawn: null,
+    current: chooser, phase: players.some(p => p.needsChoice) ? 'choose' : 'draw',
+    drawn: null,
     ended: false, finalTurnsLeft: 0, endingPlayer: null,
     showAll: false
   };
@@ -99,8 +106,12 @@ function startGame() {
   document.getElementById('results').classList.add('hidden');
   document.getElementById('game').classList.remove('hidden');
   render();
-  setMessage(`${players[0].name}'s turn. Draw a card.`);
-  maybeAI();
+  if (state.phase === 'choose') {
+    setMessage(`${players[chooser].name}: click 2 cards to turn face-up to start.`);
+  } else {
+    setMessage(`${players[0].name}'s turn. Draw a card.`);
+    maybeAI();
+  }
 }
 
 function isFinalTurn() {
@@ -129,13 +140,20 @@ function render() {
       row.className = 'row';
       rowIdxs.forEach(idx => {
         const c = p.mountain[idx];
+        // Public face-up always visible. Current human also sees their known cards.
         const faceUp = showAll || p.faceUp.has(idx) || (pi === current && !p.isComputer && p.known.has(idx));
         const isTrump = c.s === trump;
         const el = document.createElement('div');
         el.innerHTML = cardHTML({...c, idx}, faceUp, isTrump);
         const cardEl = el.firstChild;
-        if (!showAll && pi === current && !p.isComputer && phase === 'replace') {
-          cardEl.onclick = () => replace(idx);
+        if (!showAll && pi === current && !p.isComputer) {
+          if (phase === 'choose') {
+            cardEl.onclick = () => chooseStart(idx);
+            cardEl.style.cursor = 'pointer';
+            cardEl.title = 'Click to select as starting face-up';
+          } else if (phase === 'replace') {
+            cardEl.onclick = () => replace(idx);
+          }
         }
         row.appendChild(cardEl);
       });
@@ -145,20 +163,53 @@ function render() {
     mountains.appendChild(area);
   });
 
-  const isHumanTurn = !showAll && !players[current].isComputer;
+  const isHumanTurn = !showAll && !players[current].isComputer && phase !== 'choose';
   document.getElementById('drawDeck').disabled = !isHumanTurn || phase !== 'draw' || !deck.length;
   document.getElementById('drawDiscard').disabled = !isHumanTurn || phase !== 'draw' || !discard.length;
-  // Knock only available after replace, and not on final turns
-  document.getElementById('knockBtn').disabled = !isHumanTurn || phase !== 'action' || isFinalTurn();
-  document.getElementById('passBtn').disabled = true; // turn auto-advances
+  document.getElementById('knockBtn').disabled = true;
+  document.getElementById('passBtn').disabled = true;
   const endBtn = document.getElementById('endRoundBtn');
   if (endBtn) endBtn.style.display = 'none';
   document.getElementById('status').textContent = showAll
     ? 'Round complete'
-    : `Trump: ${trump} · ${players[current].name}'s turn${isFinalTurn() ? ' (final)' : ''}`;
+    : phase === 'choose'
+      ? `${players[current].name} choosing starting cards`
+      : `Trump: ${trump} · ${players[current].name}'s turn${isFinalTurn() ? ' (final)' : ''}`;
 }
 
 function setMessage(msg) { document.getElementById('message').textContent = msg; }
+
+function chooseStart(idx) {
+  if (state.phase !== 'choose') return;
+  const p = state.players[state.current];
+  if (p.faceUp.has(idx)) {
+    p.faceUp.delete(idx);
+    p.known.delete(idx);
+  } else if (p.faceUp.size < 2) {
+    p.faceUp.add(idx);
+    p.known.add(idx);
+  }
+  render();
+  if (p.faceUp.size === 2) {
+    p.needsChoice = false;
+    // Find next human who still needs to choose
+    const next = state.players.findIndex((pl, i) => pl.needsChoice && i !== state.current);
+    if (next >= 0) {
+      state.current = next;
+      setMessage(`${state.players[next].name}: click 2 cards to turn face-up to start.`);
+      render();
+    } else {
+      // All chosen — start normal play with player 0
+      state.phase = 'draw';
+      state.current = 0;
+      setMessage(`${state.players[0].name}'s turn. Draw a card.`);
+      render();
+      maybeAI();
+    }
+  } else {
+    setMessage(`${p.name}: select ${2 - p.faceUp.size} more card(s).`);
+  }
+}
 
 function drawFrom(source) {
   if (state.phase !== 'draw' || state.showAll) return;
@@ -188,6 +239,7 @@ function replace(idx) {
   const old = p.mountain[idx];
   p.mountain[idx] = {...state.drawn, idx};
   p.known.add(idx);
+  // Face-up positions stay face-up for everyone; face-down replacements start face-down
   if (wasFaceUp) {
     p.faceUp.add(idx);
   } else {
@@ -198,11 +250,9 @@ function replace(idx) {
   state.phase = 'action';
   render();
 
-  // Check if this replace revealed the last card (ends round)
   if (!isFinalTurn()) checkLastCard(p);
   if (state.ended && !isFinalTurn()) return;
 
-  // Brief pause so the player sees the result, then advance
   setMessage(isFinalTurn() ? 'Final turn complete.' : 'Replaced. Passing turn...');
   setTimeout(() => {
     if (!state.showAll) advanceTurn();
@@ -274,18 +324,6 @@ function maybeAI() {
   }
 }
 
-function knock() {
-  // Knock is no longer a free post-replace action; round ends by last-card reveal or deck empty.
-  // Kept for compatibility but disabled in normal flow.
-  if (state.phase !== 'action' || state.showAll || state.ended || isFinalTurn()) return;
-  state.ended = true;
-  state.endingPlayer = state.current;
-  state.finalTurnsLeft = state.players.length - 1;
-  setMessage(`${state.players[state.current].name} knocks! Other players get one final turn.`);
-  render();
-  setTimeout(() => advanceTurn(), 600);
-}
-
 function finishRound() {
   state.showAll = true;
   state.players.forEach(p => {
@@ -303,8 +341,8 @@ function finishRound() {
 document.getElementById('startBtn').onclick = startGame;
 document.getElementById('drawDeck').onclick = () => drawFrom('deck');
 document.getElementById('drawDiscard').onclick = () => drawFrom('discard');
-document.getElementById('knockBtn').onclick = knock;
-document.getElementById('passBtn').onclick = () => {}; // auto-advance
+document.getElementById('knockBtn').onclick = () => {};
+document.getElementById('passBtn').onclick = () => {};
 document.getElementById('newGameBtn').onclick = () => {
   document.getElementById('results').classList.add('hidden');
   document.getElementById('setup').classList.remove('hidden');
