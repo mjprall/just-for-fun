@@ -5,7 +5,7 @@ const steps = [
       <h2>Welcome to Summit</h2>
       <p>Summit is a new card game that blends three classics:</p>
       <ul>
-        <li><strong>Golf</strong> — mystery mountain + limited peeks, low score wins</li>
+        <li><strong>Golf</strong> — mystery mountain + two face-up peeks, low score wins</li>
         <li><strong>Rummy</strong> — sets and runs give big scoring breaks</li>
         <li><strong>Euchre</strong> — a rotating trump suit that is powerful</li>
       </ul>
@@ -20,10 +20,10 @@ const steps = [
       <p>Deal 6 cards face-down in a <strong>3-2-1 pyramid</strong>.</p>
       <div class="pyramid">
         <div class="pyramid-row"><div class="card back"></div></div>
-        <div class="pyramid-row"><div class="card back"></div><div class="card back"></div></div>
-        <div class="pyramid-row"><div class="card back"></div><div class="card back"></div><div class="card back"></div></div>
+        <div class="pyramid-row"><div class="card">K♥</div><div class="card back"></div></div>
+        <div class="pyramid-row"><div class="card back"></div><div class="card">7♠</div><div class="card back"></div></div>
       </div>
-      <p>You may look at <strong>any 2</strong> of your cards at the start. The other 4 stay unknown until you replace them or flip them.</p>
+      <p>Turn <strong>any 2</strong> of your cards face-up. These stay face-up. The other 4 remain face-down and unknown to you until you replace or flip them.</p>
       <p>Flip the top card of the remaining deck to start the discard pile. <strong>Its suit is trump</strong> for the round.</p>
       <div class="example" style="text-align:center;">
         <div class="card trump" style="display:inline-flex; width:80px;">♥A</div>
@@ -40,7 +40,7 @@ const steps = [
         <li><strong>Replace</strong> any one card in your pyramid with the drawn card. The card you remove goes to the discard pile (you now know what it was).</li>
         <li>Optionally <strong>end the round</strong> by knocking <em>or</em> by turning your final face-down card face-up. Everyone else gets one more turn.</li>
       </ol>
-      <p>You only know the 2 cards you peeked at (plus any you have since replaced or flipped).</p>
+      <p>You know the 2 cards that started face-up, plus any you have since replaced or flipped.</p>
     `
   },
   {

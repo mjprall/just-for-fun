@@ -20,7 +20,7 @@ Lower total is better.
    - Bottom row: 3 cards
    - Middle row: 2 cards
    - Top: 1 card
-3. Each player may look at **any 2** of their own cards (and may leave them face-up or turn them back face-down). The other 4 cards remain unknown to their owner until revealed by play.
+3. Each player chooses **any 2** of their cards and turns them face-up. These 2 cards stay face-up. The other 4 cards remain face-down and unknown to their owner until revealed by play.
 4. Place the remaining cards face-down as the draw pile. Flip the top card face-up to start the discard pile.
 5. **The suit of the starter card is trump for the round.**
 
@@ -28,7 +28,7 @@ Lower total is better.
 Players take turns clockwise. On your turn:
 
 1. **Draw** — Take the top card of the draw pile **or** the top card of the discard pile.
-2. **Replace** — Swap the drawn card with any one card in your mountain. Place the card you removed face-up on the discard pile (you now know what it was). The new card in your mountain may remain face-down to others.
+2. **Replace** — Swap the drawn card with any one card in your mountain. Place the card you removed face-up on the discard pile (you now know what it was). The new card in your mountain may remain face-down to others (unless you are replacing one of your already face-up cards).
 3. **End the round** (optional) — After your action you may:
    - **Knock**, or
    - Turn your final face-down card face-up.
@@ -66,4 +66,4 @@ Final score: 0.
 - **Partnership:** Play with partners (2v2).
 
 ## Design Notes
-The 3-2-1 pyramid fits the name Summit. Limited initial peeks (only 2 cards) create Golf-style mystery while melds and trump still reward good draws and memory. Turning your final card face-up or knocking both give clear ways to close the round. Bottom-row melds (three-of-a-kind or same-suit run) both score 0 for simplicity.
+The 3-2-1 pyramid fits the name Summit. Two cards start face-up, creating a Golf-style mix of known and unknown information while melds and trump still reward good draws and memory. Turning your final card face-up or knocking both give clear ways to close the round. Bottom-row melds (three-of-a-kind or same-suit run) both score 0 for simplicity.
