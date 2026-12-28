@@ -124,7 +124,6 @@ function render() {
       row.className = 'row';
       rowIdxs.forEach(idx => {
         const c = p.mountain[idx];
-        // Always show face-up cards to everyone; show known only to owner if human; show all if game over
         const faceUp = showAll || p.faceUp.has(idx) || (pi === current && !p.isComputer && p.known.has(idx));
         const isTrump = c.s === trump;
         const el = document.createElement('div');
@@ -133,9 +132,9 @@ function render() {
         if (!showAll && pi === current && !p.isComputer && phase === 'replace') {
           cardEl.onclick = () => replace(idx);
         } else if (!showAll && pi === current && !p.isComputer && phase === 'action' && !p.faceUp.has(idx)) {
-          // Allow flipping a face-down card
           cardEl.onclick = () => flipCard(idx);
           cardEl.style.cursor = 'pointer';
+          cardEl.title = 'Flip (reveal without replacing)';
         }
         row.appendChild(cardEl);
       });
@@ -150,7 +149,6 @@ function render() {
   document.getElementById('drawDiscard').disabled = !isHumanTurn || phase !== 'draw' || !discard.length;
   document.getElementById('knockBtn').disabled = !isHumanTurn || phase !== 'action';
   document.getElementById('passBtn').disabled = !isHumanTurn || phase !== 'action';
-  // Hide the old end button
   const endBtn = document.getElementById('endRoundBtn');
   if (endBtn) endBtn.style.display = 'none';
   document.getElementById('status').textContent = state.showAll ? 'Round complete' : `Trump: ${trump} · ${players[current].name}'s turn`;
@@ -182,11 +180,17 @@ function drawFrom(source) {
 function replace(idx) {
   if (state.phase !== 'replace' || !state.drawn || state.showAll) return;
   const p = state.players[state.current];
+  const wasFaceUp = p.faceUp.has(idx);
   const old = p.mountain[idx];
   p.mountain[idx] = {...state.drawn, idx};
   p.known.add(idx);
-  // New card starts face-down unless we decide to flip it later
-  p.faceUp.delete(idx);
+  // If replacing a face-up card, the new card stays face-up.
+  // If replacing a face-down card, the new card starts face-down.
+  if (wasFaceUp) {
+    p.faceUp.add(idx);
+  } else {
+    p.faceUp.delete(idx);
+  }
   state.discard.push(old);
   state.drawn = null;
   state.phase = 'action';
@@ -195,18 +199,19 @@ function replace(idx) {
   if (p.isComputer) {
     setTimeout(() => aiAction(), 500);
   } else {
-    setMessage('Replaced. You may flip face-down cards, Knock, or End Turn.');
+    setMessage('Replaced. You may flip a face-down card (reveal only), Knock, or End Turn.');
   }
   render();
 }
 
 function flipCard(idx) {
+  // Flip = reveal a face-down card without replacing it
   if (state.phase !== 'action' || state.showAll) return;
   const p = state.players[state.current];
   if (p.faceUp.has(idx)) return;
   p.faceUp.add(idx);
   p.known.add(idx);
-  setMessage(`Flipped a card.`);
+  setMessage('Flipped (revealed) a card.');
   checkLastCard(p);
   if (!state.ended) render();
 }
@@ -214,11 +219,10 @@ function flipCard(idx) {
 function checkLastCard(p) {
   const down = [0,1,2,3,4,5].filter(i => !p.faceUp.has(i));
   if (down.length === 0 && !state.ended) {
-    // Last card just flipped — end round, others get final turns
     state.ended = true;
     state.endingPlayer = state.current;
     state.finalTurnsLeft = state.players.length - 1;
-    setMessage(`${p.name} flipped their last card! Other players get one final turn.`);
+    setMessage(`${p.name} revealed their last card! Other players get one final turn.`);
     render();
     setTimeout(() => advanceTurn(), 800);
   }
@@ -226,7 +230,6 @@ function checkLastCard(p) {
 
 function aiReplace() {
   const p = state.players[state.current];
-  // Prefer replacing a face-down card
   const down = [0,1,2,3,4,5].filter(i => !p.faceUp.has(i));
   const idx = down.length ? down[Math.floor(Math.random() * down.length)] : Math.floor(Math.random() * 6);
   replace(idx);
@@ -236,7 +239,6 @@ function aiAction() {
   if (state.ended || state.showAll) return;
   const p = state.players[state.current];
   const down = [0,1,2,3,4,5].filter(i => !p.faceUp.has(i));
-  // Occasionally flip a card if few left
   if (down.length > 0 && down.length <= 2 && Math.random() < 0.4) {
     flipCard(down[0]);
     if (state.ended) return;
@@ -257,7 +259,6 @@ function advanceTurn() {
     }
   }
   state.current = (state.current + 1) % state.players.length;
-  // Skip if we've gone full circle back to ender during final turns
   if (state.ended && state.current === state.endingPlayer && state.finalTurnsLeft <= 0) {
     return finishRound();
   }
@@ -305,7 +306,6 @@ function knock() {
 }
 
 function finishRound() {
-  // Reveal everything
   state.showAll = true;
   state.players.forEach(p => {
     for (let i = 0; i < 6; i++) p.faceUp.add(i);
