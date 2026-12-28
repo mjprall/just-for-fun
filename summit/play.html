@@ -10,18 +10,12 @@
   <div class="container">
     <header>
       <h1>Summit</h1>
-      <p class="tagline">Playable · 2–4 players</p>
+      <p class="tagline">Playable · Human or Computer</p>
     </header>
 
     <div id="setup" class="panel">
       <h2>New Game</h2>
-      <label>Players:
-        <select id="numPlayers">
-          <option value="2">2</option>
-          <option value="3" selected>3</option>
-          <option value="4">4</option>
-        </select>
-      </label>
+      <div id="playerSetup"></div>
       <button id="startBtn" class="primary">Deal</button>
       <p><a href="index.html">Rules tutorial</a> · <a href="RULES.md">Full rules</a></p>
     </div>
@@ -40,6 +34,7 @@
         <button id="drawDiscard">Take Discard</button>
         <button id="knockBtn">Knock</button>
         <button id="endRoundBtn">Flip Last Card & End</button>
+        <button id="passBtn">End Turn</button>
       </div>
       <div id="message" class="message"></div>
     </div>

@@ -45,16 +45,46 @@ function scorePlayer(p, trump) {
   return Math.max(0, total);
 }
 
+function buildSetup() {
+  const container = document.getElementById('playerSetup');
+  container.innerHTML = '';
+  for (let i = 0; i < 4; i++) {
+    const div = document.createElement('div');
+    div.style.margin = '0.5rem 0';
+    div.innerHTML = `
+      <label>Player ${i+1}:
+        <select class="playerType" data-idx="${i}">
+          <option value="human" ${i === 0 ? 'selected' : ''}>Human</option>
+          <option value="computer" ${i > 0 ? 'selected' : ''}>Computer</option>
+        </select>
+      </label>
+    `;
+    container.appendChild(div);
+  }
+}
+buildSetup();
+
 function startGame() {
-  const n = +document.getElementById('numPlayers').value;
+  const types = Array.from(document.querySelectorAll('.playerType')).map(s => s.value);
+  const n = types.filter(t => t).length || 2;
+  const activeTypes = types.slice(0, Math.max(2, types.findLastIndex(t => t !== undefined) + 1 || 2));
+  // Use first N where we take up to the last selected, default 2-4
+  const playerCount = Math.min(4, Math.max(2, activeTypes.length));
   const deck = shuffle(makeDeck());
   const players = [];
-  for (let i = 0; i < n; i++) {
+  for (let i = 0; i < playerCount; i++) {
+    const isComputer = (document.querySelectorAll('.playerType')[i]?.value === 'computer');
     const mountain = [];
     for (let j = 0; j < 6; j++) mountain.push({...deck.pop(), idx: j});
     const faceUp = new Set();
     while (faceUp.size < 2) faceUp.add(Math.floor(Math.random() * 6));
-    players.push({ name: `Player ${i+1}`, mountain, faceUp, known: new Set(faceUp) });
+    players.push({
+      name: isComputer ? `Computer ${i+1}` : `Player ${i+1}`,
+      isComputer,
+      mountain,
+      faceUp,
+      known: new Set(faceUp)
+    });
   }
   const trumpCard = deck.pop();
   const trump = trumpCard.s;
@@ -68,7 +98,8 @@ function startGame() {
   document.getElementById('results').classList.add('hidden');
   document.getElementById('game').classList.remove('hidden');
   render();
-  setMessage(`${players[0].name}'s turn. Draw a card.`);
+  setMessage(`${players[0].name}'s turn.`);
+  maybeAI();
 }
 
 function render() {
@@ -83,7 +114,7 @@ function render() {
   players.forEach((p, pi) => {
     const area = document.createElement('div');
     area.className = 'player-area' + (pi === current ? ' active' : '');
-    area.innerHTML = `<strong>${p.name}</strong> ${pi === current ? '(current)' : ''}`;
+    area.innerHTML = `<strong>${p.name}</strong> ${p.isComputer ? '(AI)' : ''} ${pi === current ? '(current)' : ''}`;
     const pyr = document.createElement('div');
     pyr.className = 'pyramid';
     const rows = [[0], [1,2], [3,4,5]];
@@ -92,12 +123,12 @@ function render() {
       row.className = 'row';
       rowIdxs.forEach(idx => {
         const c = p.mountain[idx];
-        const faceUp = p.faceUp.has(idx) || (pi === current && p.known.has(idx));
+        const faceUp = p.faceUp.has(idx) || (pi === current && !p.isComputer && p.known.has(idx));
         const isTrump = c.s === trump;
         const el = document.createElement('div');
         el.innerHTML = cardHTML({...c, idx}, faceUp, isTrump);
         const cardEl = el.firstChild;
-        if (pi === current && phase === 'replace') {
+        if (pi === current && !p.isComputer && phase === 'replace') {
           cardEl.onclick = () => replace(idx);
         }
         row.appendChild(cardEl);
@@ -108,10 +139,12 @@ function render() {
     mountains.appendChild(area);
   });
 
-  document.getElementById('drawDeck').disabled = phase !== 'draw' || !deck.length;
-  document.getElementById('drawDiscard').disabled = phase !== 'draw' || !discard.length;
-  document.getElementById('knockBtn').disabled = phase !== 'action';
-  document.getElementById('endRoundBtn').disabled = phase !== 'action';
+  const isHuman = !players[current].isComputer;
+  document.getElementById('drawDeck').disabled = !isHuman || phase !== 'draw' || !deck.length;
+  document.getElementById('drawDiscard').disabled = !isHuman || phase !== 'draw' || !discard.length;
+  document.getElementById('knockBtn').disabled = !isHuman || phase !== 'action';
+  document.getElementById('endRoundBtn').disabled = !isHuman || phase !== 'action';
+  document.getElementById('passBtn').disabled = !isHuman || phase !== 'action';
   document.getElementById('status').textContent = `Trump: ${trump} · ${players[current].name}'s turn`;
 }
 
@@ -129,7 +162,12 @@ function drawFrom(source) {
   }
   state.drawn = card;
   state.phase = 'replace';
-  setMessage(`Drew ${card.r}${card.s}. Click a card in your mountain to replace.`);
+  const p = state.players[state.current];
+  if (p.isComputer) {
+    setTimeout(() => aiReplace(), 600);
+  } else {
+    setMessage(`Drew ${card.r}${card.s}. Click a card in your mountain to replace.`);
+  }
   render();
 }
 
@@ -139,21 +177,36 @@ function replace(idx) {
   const old = p.mountain[idx];
   p.mountain[idx] = {...state.drawn, idx};
   p.known.add(idx);
-  if (p.faceUp.has(idx)) {
-    // stays face up
-  }
   state.discard.push(old);
   state.drawn = null;
   state.phase = 'action';
-  setMessage('Replaced. Knock, flip your last card to end, or pass.');
-  // auto-pass option via ending buttons; for simplicity add a continue
+  if (p.isComputer) {
+    setTimeout(() => aiAction(), 600);
+  } else {
+    setMessage('Replaced. Knock, flip last card, or End Turn.');
+  }
   render();
-  // small delay then allow continue by clicking nothing — we'll add pass by ending turn manually
-  setTimeout(() => {
-    if (state.phase === 'action' && !state.ended) {
-      // allow ending or auto-advance if they don't act? For playability, require explicit
-    }
-  }, 100);
+}
+
+function aiReplace() {
+  const p = state.players[state.current];
+  // Prefer replacing a face-down high unknown, or random
+  const candidates = [0,1,2,3,4,5];
+  const idx = candidates[Math.floor(Math.random() * candidates.length)];
+  replace(idx);
+}
+
+function aiAction() {
+  const p = state.players[state.current];
+  const down = [0,1,2,3,4,5].filter(i => !p.faceUp.has(i));
+  // Simple: sometimes end if few unknowns left
+  if (down.length <= 2 && Math.random() < 0.5) {
+    flipLastAndEnd();
+  } else if (Math.random() < 0.15) {
+    knock();
+  } else {
+    advanceTurn();
+  }
 }
 
 function advanceTurn() {
@@ -171,6 +224,22 @@ function advanceTurn() {
   }
   render();
   setMessage(`${state.players[state.current].name}'s turn.`);
+  maybeAI();
+}
+
+function maybeAI() {
+  const p = state.players[state.current];
+  if (p.isComputer && state.phase === 'draw' && !state.ended) {
+    setTimeout(() => {
+      // AI draws: prefer discard if low or trump-ish, else deck
+      const disc = state.discard[state.discard.length - 1];
+      if (disc && (disc.s === state.trump || VALUES[disc.r] <= 4) && Math.random() < 0.6) {
+        drawFrom('discard');
+      } else if (state.deck.length) {
+        drawFrom('deck');
+      }
+    }, 700);
+  }
 }
 
 function knock() {
@@ -178,7 +247,7 @@ function knock() {
   state.ended = true;
   state.knocker = state.current;
   state.finalTurns = state.players.length - 1;
-  setMessage(`${state.players[state.current].name} knocks! Others get one final turn.`);
+  setMessage(`${state.players[state.current].name} knocks!`);
   advanceTurn();
 }
 
@@ -186,23 +255,19 @@ function flipLastAndEnd() {
   if (state.phase !== 'action') return;
   const p = state.players[state.current];
   const down = [0,1,2,3,4,5].filter(i => !p.faceUp.has(i));
-  if (down.length === 0) {
-    setMessage('No face-down cards left.');
-    return;
-  }
-  // flip the last one (or all remaining)
+  if (down.length === 0) return;
   down.forEach(i => p.faceUp.add(i));
   state.ended = true;
   state.finalTurns = state.players.length - 1;
-  setMessage(`${p.name} flips their last card(s) and ends the round!`);
+  setMessage(`${p.name} ends the round!`);
   advanceTurn();
 }
 
 function endRound() {
-  const scores = state.players.map(p => ({ name: p.name, score: scorePlayer(p, state.trump) }));
+  const scores = state.players.map(p => ({ name: p.name, score: scorePlayer(p, state.trump), isComputer: p.isComputer }));
   scores.sort((a,b) => a.score - b.score);
   const sb = document.getElementById('scoreboard');
-  sb.innerHTML = scores.map(s => `<div class="score-row"><span>${s.name}</span><strong>${s.score}</strong></div>`).join('');
+  sb.innerHTML = scores.map(s => `<div class="score-row"><span>${s.name} ${s.isComputer ? '(AI)' : ''}</span><strong>${s.score}</strong></div>`).join('');
   document.getElementById('game').classList.add('hidden');
   document.getElementById('results').classList.remove('hidden');
 }
@@ -212,14 +277,8 @@ document.getElementById('drawDeck').onclick = () => drawFrom('deck');
 document.getElementById('drawDiscard').onclick = () => drawFrom('discard');
 document.getElementById('knockBtn').onclick = knock;
 document.getElementById('endRoundBtn').onclick = flipLastAndEnd;
+document.getElementById('passBtn').onclick = () => { if (state.phase === 'action') advanceTurn(); };
 document.getElementById('newGameBtn').onclick = () => {
   document.getElementById('results').classList.add('hidden');
   document.getElementById('setup').classList.remove('hidden');
 };
-
-// Add a Pass / Continue button dynamically
-const controls = document.querySelector('.controls');
-const passBtn = document.createElement('button');
-passBtn.textContent = 'End Turn';
-passBtn.onclick = () => { if (state.phase === 'action') advanceTurn(); };
-controls.appendChild(passBtn);
