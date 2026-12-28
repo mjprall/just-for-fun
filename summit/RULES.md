@@ -28,14 +28,18 @@ Lower total is better.
 Players take turns clockwise. On your turn:
 
 1. **Draw** — Take the top card of the draw pile **or** the top card of the discard pile.
-2. **Replace** — Swap the drawn card with any one card in your mountain. Place the card you removed face-up on the discard pile.
+2. **Replace** — Swap the drawn card with any one card in your mountain. Place the card you removed face-up on the discard pile. The new card in your mountain may remain face-down to others.
 3. **Optional Challenge** — Immediately after the swap you may challenge one opponent:
    - Name one of their mountain cards (they reveal it if it is still face-down).
    - Play one card from your mountain against it.
    - Higher rank wins. **Trump beats non-trump of any rank.**
    - The winner may force the loser to swap the losing card with a random card from the draw pile (or discard it and draw a replacement).
    - The challenger returns their played card to their mountain (or discards it if preferred).
-4. **Knock** (optional) — After your action you may knock to end the round. Every other player gets one final turn, then scoring begins.
+4. **End the round** (optional) — After your action you may:
+   - **Knock**, or
+   - Turn your final face-down card face-up.
+   
+   Either action ends the round. Every other player gets one final turn, then scoring begins.
 
 The round also ends if the draw pile is exhausted.
 
@@ -69,4 +73,4 @@ Final score after modifiers.
 - **Partnership:** Play with partners (2v2) and share mountain visibility rules as desired.
 
 ## Design Notes
-The 3-2-1 pyramid fits the name Summit while keeping the same card count. The bottom row offers the strongest melds; the middle row rewards pairs; the peak is pure value. Trump is powerful but changes every round. Challenges are optional so the game remains approachable for players who prefer pure Golf/Rummy play.
+The 3-2-1 pyramid fits the name Summit while keeping the same card count. The bottom row offers the strongest melds; the middle row rewards pairs; the peak is pure value. Trump is powerful but changes every round. Challenges are optional so the game remains approachable for players who prefer pure Golf/Rummy play. Turning your final card face-up gives a natural, visible way to close the round.

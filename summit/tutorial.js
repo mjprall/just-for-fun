@@ -39,9 +39,9 @@ const steps = [
         <li><strong>Draw</strong> from the draw pile or the discard pile.</li>
         <li><strong>Replace</strong> any one card in your pyramid with the drawn card. Put the replaced card on the discard pile.</li>
         <li>Optionally <strong>challenge</strong> an opponent (see later step).</li>
-        <li>Optionally <strong>knock</strong> to end the round (everyone else gets one more turn).</li>
+        <li>Optionally <strong>end the round</strong> by knocking <em>or</em> by turning your final face-down card face-up. Everyone else gets one more turn.</li>
       </ol>
-      <p>You may always look at your own mountain cards.</p>
+      <p>You may always look at your own mountain cards (including face-down ones).</p>
     `
   },
   {
