@@ -67,6 +67,22 @@ A pyramid containing:
 
 Final score: 0.
 
+## Match Format
+
+**Standard: Best of 5 rounds**
+- Play 5 rounds.
+- The player with the most round wins takes the match.
+- If a round is tied, both players receive a win (or replay the round).
+- If the match is tied after 5 rounds, play one additional round as a tiebreaker.
+
+**Variant: 100-point cumulative**
+- Play until any player’s cumulative score reaches **100**.
+- The player with the **lowest** cumulative score at that moment wins.
+- Typical round scores are ~15–25, so most matches last 5–7 rounds.
+
+**Hybrid (optional)**
+- Play best of 5 **or** until someone reaches 100, whichever comes first.
+
 ## Variations
 - **Longer games:** Use a larger pyramid (4-3-2-1).
 - **Any-suit runs:** Allow consecutive ranks of mixed suits to count as a run.
@@ -75,4 +91,4 @@ Final score: 0.
 - **Partnership:** Play with partners (2v2).
 
 ## Design Notes
-The 3-2-1 pyramid fits the name Summit. Two cards start face-up. Replacing a face-up card keeps the new card face-up; replacing a face-down card leaves the new card face-down. Flipping means revealing a face-down card without replacing it. Final turns are normal draw/replace/flip turns with no ability to knock or re-end the round.
+The 3-2-1 pyramid fits the name Summit. Two cards start face-up. Replacing a face-up card keeps the new card face-up; replacing a face-down card leaves the new card face-down. Flipping means revealing a face-down card without replacing it. Final turns are normal draw/replace/flip turns with no ability to knock or re-end the round. Best of 5 is the recommended match length; 100-point cumulative is available for longer sessions.
