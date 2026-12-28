@@ -47,21 +47,21 @@ const steps = [
     title: "Melds",
     html: `
       <h2>Melds (Rummy)</h2>
-      <p>Melds dramatically lower your score (scored at the end when all cards are revealed):</p>
+      <p>Melds score 0 at the end when all cards are revealed:</p>
       <div class="example">
-        <strong>Bottom row of 3 — three-of-a-kind → those cards score 0</strong>
+        <strong>Bottom row of 3 — three-of-a-kind → 0</strong>
         <div class="pyramid" style="max-width:280px;">
           <div class="pyramid-row"><div class="card meld">7♠</div><div class="card meld">7♥</div><div class="card meld">7♦</div></div>
         </div>
       </div>
       <div class="example">
-        <strong>Bottom row of 3 — run of three (same suit) → subtract 5</strong>
+        <strong>Bottom row of 3 — run of three (same suit, consecutive) → 0</strong>
         <div class="pyramid" style="max-width:280px;">
           <div class="pyramid-row"><div class="card meld">5♣</div><div class="card meld">6♣</div><div class="card meld">7♣</div></div>
         </div>
       </div>
       <div class="example">
-        <strong>Middle row of 2 — pair → those two cards score 0</strong>
+        <strong>Middle row of 2 — pair → 0</strong>
         <div class="pyramid" style="max-width:200px;">
           <div class="pyramid-row"><div class="card meld">K♠</div><div class="card meld">K♥</div></div>
         </div>
@@ -88,7 +88,7 @@ const steps = [
       <p>At the end of the round, reveal everything and add up your pyramid with these modifiers:</p>
       <ul>
         <li>Bottom row three-of-a-kind → 0</li>
-        <li>Bottom row run of three → −5</li>
+        <li>Bottom row run of three (same suit) → 0</li>
         <li>Middle row pair → 0</li>
         <li>Each trump card → 0</li>
       </ul>
@@ -98,7 +98,7 @@ const steps = [
           <div class="pyramid-row"><div class="card meld">K♠</div><div class="card meld">K♥</div></div>
           <div class="pyramid-row"><div class="card meld">7♠</div><div class="card meld">7♥</div><div class="card meld">7♦</div></div>
         </div>
-        <p class="score">Score: 0 (top trump) + 0 + 0 (pair) + 0 + 0 + 0 (three-of-a-kind) = 0</p>
+        <p class="score">Score: 0</p>
       </div>
       <p>Lowest score wins the round. Play several rounds.</p>
     `

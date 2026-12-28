@@ -42,7 +42,7 @@ Reveal all mountains and total each player’s points with these modifiers:
 
 - **Bottom row (3 cards)**
   - Three-of-a-kind → those three cards score **0**.
-  - Run of three (consecutive ranks, same suit) → subtract **5** from that player’s total.
+  - Run of three (consecutive ranks, same suit) → those three cards score **0**.
 - **Middle row (2 cards)**
   - Pair → those two cards score **0**.
 - **Top card** — no meld possible.
@@ -52,18 +52,18 @@ Lowest score wins the round.
 
 ### Example Scoring
 A pyramid containing:
-- Bottom row: 7♠, 7♥, 7♦ (three-of-a-kind) → 0
-- Middle row: K♣, 2♣ (no pair) → 10 + 2 = 12
-- Top: 5♣ → 5
-- One of the cards is trump → that card becomes 0
+- Bottom row: 5♣, 6♣, 7♣ (run) → 0
+- Middle row: K♠, K♥ (pair) → 0
+- Top: 5♥ (trump) → 0
 
-Final score after modifiers.
+Final score: 0.
 
 ## Variations
 - **Longer games:** Use a larger pyramid (4-3-2-1).
+- **Any-suit runs:** Allow consecutive ranks of mixed suits to count as a run.
 - **Diagonals:** Allow diagonal melds.
 - **Aces:** High in some comparisons, low in scoring.
 - **Partnership:** Play with partners (2v2).
 
 ## Design Notes
-The 3-2-1 pyramid fits the name Summit. Limited initial peeks (only 2 cards) create Golf-style mystery while melds and trump still reward good draws and memory. Turning your final card face-up or knocking both give clear ways to close the round.
+The 3-2-1 pyramid fits the name Summit. Limited initial peeks (only 2 cards) create Golf-style mystery while melds and trump still reward good draws and memory. Turning your final card face-up or knocking both give clear ways to close the round. Bottom-row melds (three-of-a-kind or same-suit run) both score 0 for simplicity.
