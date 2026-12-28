@@ -29,8 +29,9 @@ Players take turns clockwise. A turn is:
 
 1. **Draw** — Take the top card of the draw pile **or** the top card of the discard pile.
    - **Exception:** On the first turn of the round, the first player **cannot** take the opening discard (the trump card). They must draw from the deck.
-2. **Replace** — Swap the drawn card with any one card in your mountain. Place the card you removed face-up on the discard pile.
-   - The new card in your mountain becomes **face-up** and stays visible to everyone.
+2. **Choose one:**
+   - **Replace** — Swap the drawn card with any one card in your mountain. Place the card you removed face-up on the discard pile. The new card in your mountain becomes **face-up** and stays visible to everyone.
+   - **Discard** — Place the drawn card face-up on the discard pile without changing your mountain.
 3. **Turn ends.** Play passes to the next player.
 
 All face-up cards (starting choices and every card you replace) remain face-up and visible to all players for the rest of the round.
@@ -40,7 +41,7 @@ The round ends when:
 - A player replaces their last face-down card (all 6 cards are face-up), or
 - The draw pile is exhausted.
 
-Every **other** player then gets one final turn (draw + replace), then scoring begins.
+Every **other** player then gets one final turn (draw, then replace or discard), then scoring begins.
 
 ## Scoring
 Reveal all mountains and total each player’s points with these modifiers:
@@ -66,7 +67,7 @@ A pyramid containing:
 
 Final score: 0.
 
-Note: 6♠, trump, 7♠ is **not** a run — the cards are not in order left to right.
+Note: 6♠, trump, 7♠ is **not** a run — the cards are not in order left to right. Descending (7-6-5) is a valid run.
 
 ## Match Format
 
@@ -91,4 +92,4 @@ Note: 6♠, trump, 7♠ is **not** a run — the cards are not in order left to 
 - **Partnership:** Play with partners (2v2).
 
 ## Design Notes
-The 3-2-1 pyramid fits the name Summit. Two cards start face-up. Every card you replace becomes face-up and stays visible to everyone. Bottom-row runs must be in order left to right (ascending or descending), any suits, and trump is wild. The first player cannot take the opening discard. The round ends when a player has no face-down cards left. Best of 5 is the recommended match length.
+The 3-2-1 pyramid fits the name Summit. Two cards start face-up. Every card you replace becomes face-up and stays visible to everyone. After drawing you may replace a mountain card or discard the drawn card. Bottom-row runs must be in order left to right (ascending or descending), any suits, and trump is wild. The first player cannot take the opening discard. The round ends when a player has no face-down cards left. Best of 5 is the recommended match length.
