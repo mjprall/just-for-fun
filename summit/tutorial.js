@@ -80,6 +80,7 @@ const steps = [
           <div class="pyramid-row"><div class="card meld">K♠</div><div class="card trump meld">Q♥</div></div>
         </div>
         <p>Same rank, or a trump face is wild for the pair. A non-face trump does not make a pair.</p>
+        <p><strong>Hearts are trump.</strong> Middle: 4♣ and Q♥ → pair (0). Middle: 4♣ and 5♥ → not a pair (4 + 5).</p>
       </div>
     `
   },
@@ -88,7 +89,7 @@ const steps = [
     html: `
       <h2>Trump (Euchre)</h2>
       <p>The suit of the starter discard card is <strong>trump</strong> for the entire round.</p>
-      <p>Only the <strong>Jack, Queen, and King of trump</strong> are <strong>wild</strong>. A wild card scores <strong>0</strong> and can substitute in the bottom run or the middle pair.</p>
+      <p><strong>Wild cards</strong> are only the Jack, Queen, and King of trump. They score 0 and can complete a bottom run or a middle pair. Other trump cards score their face value except on the top card, where any trump scores 0.</p>
       <p>Other trump cards (Ace through 10 of trump) score their normal value in the bottom and middle rows. They are not wild.</p>
       <p>On the <strong>top card</strong>, any trump suit card scores <strong>0</strong>.</p>
       <div class="example" style="text-align:center;">
@@ -102,6 +103,7 @@ const steps = [
     title: "Scoring",
     html: `
       <h2>Scoring</h2>
+      <p><strong>Wild cards</strong> are only the Jack, Queen, and King of trump. They score 0 and can complete a bottom run or a middle pair. Other trump cards score their face value except on the top card, where any trump scores 0.</p>
       <p>At the end of the round, reveal everything and add up your pyramid with these modifiers:</p>
       <ul>
         <li>Bottom row three-of-a-kind → 0</li>
@@ -117,6 +119,7 @@ const steps = [
         </div>
         <p class="score">Score: 0</p>
       </div>
+      <p><strong>Hearts are trump.</strong> Middle: 4♣ and Q♥ → pair (0). Middle: 4♣ and 5♥ → not a pair (4 + 5).</p>
       <p>Lowest score wins the round. Play several rounds.</p>
     `
   },
@@ -131,7 +134,7 @@ const steps = [
       Yes. The bottom row must read ascending or descending left to right. 5-6-7 counts; 6-8-7 does not. Trump faces are wild but order still matters.</p>
 
       <p><strong>What is wild?</strong><br>
-      Only the Jack, Queen, and King of trump. A wild card scores 0 and can substitute in the bottom run or the middle pair. Other trump cards are not wild.</p>
+      Only the Jack, Queen, and King of trump. A wild card scores 0 and can substitute in the bottom run or the middle pair. Other trump cards are not wild. Hearts are trump: 4♣ and Q♥ is a pair (0); 4♣ and 5♥ is not a pair (4 + 5).</p>
 
       <p><strong>Does the run have to be the same suit?</strong><br>
       No. Any suits. Trump faces are wild in the run.</p>
