@@ -18,9 +18,9 @@ function shuffle(a) {
   }
   return a;
 }
-function cardHTML(c, faceUp, isTrump) {
+function cardHTML(c, faceUp, isTrump, isWildCard) {
   if (!faceUp) return `<div class="card face-down" data-idx="${c.idx}"></div>`;
-  const cls = ['card', c.s === '♥' || c.s === '♦' ? 'hearts' : '', isTrump ? 'trump' : ''].filter(Boolean).join(' ');
+  const cls = ['card', c.s === '♥' || c.s === '♦' ? 'hearts' : '', isWildCard ? 'wild' : (isTrump ? 'trump' : '')].filter(Boolean).join(' ');
   return `<div class="${cls}" data-idx="${c.idx}">${c.r}${c.s}</div>`;
 }
 
@@ -193,8 +193,10 @@ function render() {
   const { players, deck, discard, trump, current, phase, showAll, endReason, difficulty } = state;
   document.getElementById('deckCount').textContent = deck.length;
   const disc = discard[discard.length - 1];
-  document.getElementById('discardPile').innerHTML = disc ? `${disc.r}${disc.s}` : 'Empty';
-  document.getElementById('discardPile').className = 'pile discard' + (disc && disc.s === trump ? ' trump' : '');
+  const discEl = document.getElementById('discardPile');
+  discEl.innerHTML = disc ? `${disc.r}${disc.s}` : 'Empty';
+  const discWild = disc && isWild(disc, trump);
+  discEl.className = 'pile discard' + (discWild ? ' wild' : (disc && disc.s === trump ? ' trump' : ''));
 
   const mountains = document.getElementById('mountains');
   mountains.innerHTML = '';
@@ -216,8 +218,9 @@ function render() {
         const c = p.mountain[idx];
         const showFace = showAll || p.faceUp.has(idx);
         const isTrump = c.s === trump;
+        const wild = isWild(c, trump);
         const el = document.createElement('div');
-        el.innerHTML = cardHTML({...c, idx}, showFace, isTrump);
+        el.innerHTML = cardHTML({...c, idx}, showFace, isTrump, wild);
         const cardEl = el.firstChild;
         if (p.faceUp.has(idx)) cardEl.classList.add('public');
         if (!showAll && pi === current && !p.isComputer) {
