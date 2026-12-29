@@ -1,6 +1,7 @@
 const RANKS = ['A','2','3','4','5','6','7','8','9','10','J','Q','K'];
 const SUITS = ['♠','♥','♦','♣'];
 const VALUES = {A:1,'2':2,'3':3,'4':4,'5':5,'6':6,'7':7,'8':8,'9':9,'10':10,J:10,Q:10,K:10};
+const FACES = new Set(['J','Q','K']);
 
 let state = {};
 let lastSetup = null;
@@ -23,7 +24,14 @@ function cardHTML(c, faceUp, isTrump) {
   return `<div class="${cls}" data-idx="${c.idx}">${c.r}${c.s}</div>`;
 }
 
-function isPair(cards) { return cards.length === 2 && cards[0].r === cards[1].r; }
+function isWild(c, trump) {
+  return c.s === trump && FACES.has(c.r);
+}
+function isPair(cards, trump) {
+  if (cards.length !== 2) return false;
+  if (cards[0].r === cards[1].r) return true;
+  return isWild(cards[0], trump) || isWild(cards[1], trump);
+}
 function isThree(cards) { return cards.length === 3 && new Set(cards.map(c => c.r)).size === 1; }
 
 function isOrderedRun(ranks, step) {
@@ -45,7 +53,7 @@ function isOrderedRun(ranks, step) {
 
 function isRun(cards, trump) {
   if (cards.length !== 3) return false;
-  const ranks = cards.map(c => c.s === trump ? null : RANKS.indexOf(c.r));
+  const ranks = cards.map(c => isWild(c, trump) ? null : RANKS.indexOf(c.r));
   if (ranks.every(r => r === null)) return true;
   return isOrderedRun(ranks, 1) || isOrderedRun(ranks, -1);
 }
@@ -54,11 +62,11 @@ function scoreMountain(m, trump) {
   let total = 0;
   const bottom = [m[3], m[4], m[5]];
   if (!(isThree(bottom) || isRun(bottom, trump))) {
-    for (const c of bottom) if (c.s !== trump) total += VALUES[c.r];
+    for (const c of bottom) if (!isWild(c, trump)) total += VALUES[c.r];
   }
   const mid = [m[1], m[2]];
-  if (!isPair(mid)) {
-    for (const c of mid) if (c.s !== trump) total += VALUES[c.r];
+  if (!isPair(mid, trump)) {
+    for (const c of mid) if (!isWild(c, trump)) total += VALUES[c.r];
   }
   if (m[0].s !== trump) total += VALUES[m[0].r];
   return Math.max(0, total);
@@ -69,7 +77,9 @@ function scorePlayer(p, trump) {
 }
 
 function cardValue(c, trump) {
-  return c.s === trump ? 0 : VALUES[c.r];
+  if (isWild(c, trump)) return 0;
+  if (c.s === trump) return 0;
+  return VALUES[c.r];
 }
 
 function setButton(id, enabled) {
@@ -391,14 +401,14 @@ function bestReplaceIndex(p, card, trump, difficulty) {
 function shouldTakeDiscard(disc, p, trump, difficulty) {
   if (!disc) return false;
   if (difficulty === 'easy') {
-    return (disc.s === trump || VALUES[disc.r] <= 5) && Math.random() < 0.55;
+    return (isWild(disc, trump) || disc.s === trump || VALUES[disc.r] <= 5) && Math.random() < 0.55;
   }
   const current = scoreMountain(p.mountain, trump);
   const best = bestReplaceScore(p, disc, trump);
   if (difficulty === 'medium') {
-    return best < current || (disc.s === trump && Math.random() < 0.6);
+    return best < current || (isWild(disc, trump) && Math.random() < 0.6);
   }
-  return best < current || (disc.s === trump && best <= current + 2);
+  return best < current || (isWild(disc, trump) && best <= current + 2);
 }
 
 function aiAfterDraw() {

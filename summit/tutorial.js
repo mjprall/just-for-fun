@@ -7,7 +7,7 @@ const steps = [
       <ul>
         <li><strong>Golf</strong> — mystery mountain + two face-up cards, low score wins</li>
         <li><strong>Rummy</strong> — sets and runs give big scoring breaks</li>
-        <li><strong>Euchre</strong> — a rotating trump suit that is powerful and wild in runs</li>
+        <li><strong>Euchre</strong> — a rotating trump suit; trump face cards are wild</li>
       </ul>
       <p>2–4 players · standard 52-card deck · lowest score wins.</p>
       <p><a href="play.html">Play now</a> or click the steps above to walk through the rules.</p>
@@ -68,17 +68,18 @@ const steps = [
         <p>Ascending order. Descending (7-6-5) also counts.</p>
       </div>
       <div class="example">
-        <strong>Trump is wild, but order still matters</strong>
+        <strong>Trump face cards (J/Q/K of trump) are wild, but order still matters</strong>
         <div class="pyramid" style="max-width:280px;">
           <div class="pyramid-row"><div class="card meld">5♣</div><div class="card meld">6♦</div><div class="card trump meld">K♥</div></div>
         </div>
-        <p>5-6-trump is in order (wild completes 5-6-7). 6-trump-7 is <em>not</em> in order.</p>
+        <p>5-6-trump face is in order (wild completes 5-6-7). 6-trump face-7 is <em>not</em> in order. A non-face trump (like 5♥) is not wild.</p>
       </div>
       <div class="example">
         <strong>Middle row of 2 — pair → 0</strong>
         <div class="pyramid" style="max-width:200px;">
-          <div class="pyramid-row"><div class="card meld">K♠</div><div class="card meld">K♥</div></div>
+          <div class="pyramid-row"><div class="card meld">K♠</div><div class="card trump meld">Q♥</div></div>
         </div>
+        <p>Same rank, or a trump face is wild for the pair. A non-face trump does not make a pair.</p>
       </div>
     `
   },
@@ -87,12 +88,13 @@ const steps = [
     html: `
       <h2>Trump (Euchre)</h2>
       <p>The suit of the starter discard card is <strong>trump</strong> for the entire round.</p>
-      <p>Every trump card in your mountain scores <strong>0</strong> instead of its normal value.</p>
-      <p>Trump is also <strong>wild</strong> in bottom-row runs — it can fill a gap or stand in for a missing rank. The run must still be in order left to right (ascending or descending).</p>
+      <p>Only the <strong>Jack, Queen, and King of trump</strong> are <strong>wild</strong>. A wild card scores <strong>0</strong> and can substitute in the bottom run or the middle pair.</p>
+      <p>Other trump cards (Ace through 10 of trump) score their normal value in the bottom and middle rows. They are not wild.</p>
+      <p>On the <strong>top card</strong>, any trump suit card scores <strong>0</strong>.</p>
       <div class="example" style="text-align:center;">
         <div class="card trump" style="display:inline-flex; width:90px; margin:0 0.5rem;">K♥</div>
-        <div class="card" style="display:inline-flex; width:90px; margin:0 0.5rem;">K♠</div>
-        <p>The King of Hearts (trump) scores 0. The King of Spades scores 10.</p>
+        <div class="card" style="display:inline-flex; width:90px; margin:0 0.5rem;">5♥</div>
+        <p>The King of Hearts (trump face) is wild. The 5 of Hearts is not wild, but scores 0 if it is the top card.</p>
       </div>
     `
   },
@@ -103,15 +105,15 @@ const steps = [
       <p>At the end of the round, reveal everything and add up your pyramid with these modifiers:</p>
       <ul>
         <li>Bottom row three-of-a-kind → 0</li>
-        <li>Bottom row run of three (in order left to right, ascending or descending, any suits; trump is wild) → 0</li>
-        <li>Middle row pair → 0</li>
-        <li>Each trump card → 0</li>
+        <li>Bottom row run of three (in order left to right, ascending or descending, any suits; trump faces are wild) → 0</li>
+        <li>Middle row pair (same rank, or a trump face is wild for the pair) → 0</li>
+        <li>Top card: any trump suit card → 0</li>
       </ul>
       <div class="example">
         <div class="pyramid">
           <div class="pyramid-row"><div class="card trump">5♥</div></div>
-          <div class="pyramid-row"><div class="card meld">K♠</div><div class="card meld">K♥</div></div>
-          <div class="pyramid-row"><div class="card meld">7♠</div><div class="card meld">7♥</div><div class="card meld">7♦</div></div>
+          <div class="pyramid-row"><div class="card meld">K♠</div><div class="card trump meld">Q♥</div></div>
+          <div class="pyramid-row"><div class="card meld">5♣</div><div class="card meld">6♦</div><div class="card trump meld">K♥</div></div>
         </div>
         <p class="score">Score: 0</p>
       </div>
@@ -126,10 +128,16 @@ const steps = [
       Yes. After you draw, you may replace a mountain card or discard the drawn card. Discarding ends your turn without changing your mountain.</p>
 
       <p><strong>Does a run have to be in order?</strong><br>
-      Yes. The bottom row must read ascending or descending left to right. 5-6-7 counts; 6-8-7 does not. Trump is wild but order still matters.</p>
+      Yes. The bottom row must read ascending or descending left to right. 5-6-7 counts; 6-8-7 does not. Trump faces are wild but order still matters.</p>
+
+      <p><strong>What is wild?</strong><br>
+      Only the Jack, Queen, and King of trump. A wild card scores 0 and can substitute in the bottom run or the middle pair. Other trump cards are not wild.</p>
 
       <p><strong>Does the run have to be the same suit?</strong><br>
-      No. Any suits. Trump is wild in the run.</p>
+      No. Any suits. Trump faces are wild in the run.</p>
+
+      <p><strong>Does any trump score 0?</strong><br>
+      Only on the top card. In the bottom and middle rows, only trump faces score 0 (and are wild). Ace through 10 of trump score their normal value there.</p>
 
       <p><strong>Can the first player take the opening discard?</strong><br>
       No. On the first turn, the first player must draw from the deck. After that, anyone may take the discard.</p>
