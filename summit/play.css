@@ -3,6 +3,7 @@
   --card: #1e293b;
   --accent: #38bdf8;
   --accent2: #f59e0b;
+  --wild: #a78bfa;
   --text: #e2e8f0;
   --muted: #94a3b8;
   --success: #34d399;
@@ -45,6 +46,7 @@ button:disabled { opacity: 0.4; cursor: not-allowed; }
   font-size: 0.85rem; background: #0f172a;
 }
 .pile.discard { border-style: solid; }
+.pile.wild { border-color: var(--wild); box-shadow: 0 0 10px rgba(167,139,250,0.6); }
 #mountains { display: flex; flex-direction: column; gap: 1.5rem; }
 .player-area { text-align: center; }
 .player-area.active { outline: 2px solid var(--accent); border-radius: 0.75rem; padding: 0.5rem; }
@@ -54,12 +56,38 @@ button:disabled { opacity: 0.4; cursor: not-allowed; }
   width: 58px; height: 82px; border-radius: 0.4rem; border: 2px solid #475569;
   background: #0f172a; display: flex; align-items: center; justify-content: center;
   font-weight: 700; font-size: 1rem; cursor: pointer; user-select: none;
+  position: relative;
 }
 .card.face-down { background: repeating-linear-gradient(45deg, #1e293b, #1e293b 8px, #334155 8px, #334155 16px); color: transparent; }
 .card.trump { border-color: var(--accent2); box-shadow: 0 0 8px rgba(245,158,11,0.5); }
+.card.wild {
+  border-color: var(--wild);
+  border-style: dashed;
+  box-shadow: 0 0 10px rgba(167,139,250,0.7);
+  background: linear-gradient(180deg, #1e1b4b, #0f172a);
+}
+.card.wild::after {
+  content: '\2605';
+  position: absolute;
+  top: 2px; right: 3px;
+  font-size: 0.55rem;
+  color: var(--wild);
+}
 .card.public { border-color: var(--success); }
+.card.wild.public { border-color: var(--wild); }
 .card.selected { border-color: var(--accent); transform: translateY(-4px); }
 .card.hearts, .card.diams { color: #f87171; }
+.legend {
+  display: flex; gap: 1rem; justify-content: center; margin-top: 0.75rem;
+  font-size: 0.8rem; color: var(--muted);
+}
+.legend span { display: inline-flex; align-items: center; gap: 0.35rem; }
+.legend i {
+  display: inline-block; width: 14px; height: 18px; border-radius: 3px;
+  border: 2px solid #475569; background: #0f172a;
+}
+.legend i.trump { border-color: var(--accent2); }
+.legend i.wild { border-color: var(--wild); border-style: dashed; }
 .controls { margin-top: 1.5rem; display: flex; gap: 0.5rem; flex-wrap: wrap; justify-content: center; }
 .message { margin-top: 1rem; min-height: 1.5rem; text-align: center; color: var(--accent); }
 .status { text-align: center; font-size: 1.1rem; margin-bottom: 1rem; }
