@@ -46,29 +46,31 @@ Every **other** player then gets one final turn (draw, then replace or discard),
 ## Scoring
 Reveal all mountains and total each player’s points with these modifiers:
 
+- **Wild cards** — Only the **Jack, Queen, and King of trump** are wild. A wild card scores **0** and can substitute in a meld.
 - **Bottom row (3 cards)**
   - Three-of-a-kind → those three cards score **0**.
   - Run of three → those three cards score **0**.
     - Consecutive ranks, **any suits**.
     - Must be in order left to right (ascending **or** descending).
-    - **Trump is wild** (can fill a gap or stand in for a missing rank).
+    - **Trump face cards are wild** (can fill a gap or stand in for a missing rank).
 - **Middle row (2 cards)**
   - Pair → those two cards score **0**.
-    - Same rank, **or** at least one card is trump (trump is wild for the pair).
-- **Top card** — no meld possible.
-- **Trump cards** → each trump in your mountain scores **0** (instead of its normal value).
+    - Same rank, **or** at least one card is a trump face (wild for the pair).
+- **Top card** — no meld possible. **Any trump suit card** on top scores **0**.
+
+Other trump cards (Ace through 10 of trump) score their normal value in the bottom and middle rows. They are not wild.
 
 Lowest score wins the round.
 
 ### Example Scoring
-A pyramid containing:
-- Bottom row: 5♣, 6♦, trump (in order; wild completes 5-6-7) → 0
-- Middle row: K♠, trump (wild pair) → 0
-- Top: 5♥ (trump) → 0
+A pyramid containing (hearts are trump):
+- Bottom row: 5♣, 6♦, K♥ (in order; the trump King is wild and completes 5-6-7) → 0
+- Middle row: K♠, Q♥ (trump face is wild, so this is a pair) → 0
+- Top: 5♥ (any trump on top) → 0
 
 Final score: 0.
 
-Note: 6♠, trump, 7♠ is **not** a run — the cards are not in order left to right. Descending (7-6-5) is a valid run. A middle pair of Q♥ (trump) and 4♣ scores 0 because the trump is wild.
+Note: 6♠, K♥, 7♠ is **not** a run — the cards are not in order left to right. Descending (7-6-5) is a valid run. A 4♥ (trump but not a face) in the middle does **not** make a wild pair.
 
 ## Match Format
 
@@ -93,4 +95,4 @@ Note: 6♠, trump, 7♠ is **not** a run — the cards are not in order left to 
 - **Partnership:** Play with partners (2v2).
 
 ## Design Notes
-The 3-2-1 pyramid fits the name Summit. Two cards start face-up. Every card you replace becomes face-up and stays visible to everyone. After drawing you may replace a mountain card or discard the drawn card. Bottom-row runs must be in order left to right (ascending or descending), any suits, and trump is wild. Trump is also wild in the middle pair. The first player cannot take the opening discard. The round ends when a player has no face-down cards left. Best of 5 is the recommended match length.
+The 3-2-1 pyramid fits the name Summit. Two cards start face-up. Every card you replace becomes face-up and stays visible to everyone. After drawing you may replace a mountain card or discard the drawn card. Bottom-row runs must be in order left to right (ascending or descending), any suits. Only the Jack, Queen, and King of trump are wild (score 0 and substitute) in the bottom run and the middle pair. Any trump suit card scores 0 on the top card. The first player cannot take the opening discard. The round ends when a player has no face-down cards left. Best of 5 is the recommended match length.
