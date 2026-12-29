@@ -46,6 +46,8 @@ Every **other** player then gets one final turn (draw, then replace or discard),
 ## Scoring
 Reveal all mountains and total each player’s points with these modifiers:
 
+**Wild cards** are only the Jack, Queen, and King of trump. They score 0 and can complete a bottom run or a middle pair. Other trump cards score their face value except on the top card, where any trump scores 0.
+
 - **Wild cards** — Only the **Jack, Queen, and King of trump** are wild. A wild card scores **0** and can substitute in a meld.
 - **Bottom row (3 cards)**
   - Three-of-a-kind → those three cards score **0**.
@@ -69,6 +71,8 @@ A pyramid containing (hearts are trump):
 - Top: 5♥ (any trump on top) → 0
 
 Final score: 0.
+
+Hearts are trump. Middle: 4♣ and Q♥ → pair (0). Middle: 4♣ and 5♥ → not a pair (4 + 5).
 
 Note: 6♠, K♥, 7♠ is **not** a run — the cards are not in order left to right. Descending (7-6-5) is a valid run. A 4♥ (trump but not a face) in the middle does **not** make a wild pair.
 
