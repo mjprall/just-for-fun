@@ -54,6 +54,7 @@ Reveal all mountains and total each player’s points with these modifiers:
     - **Trump is wild** (can fill a gap or stand in for a missing rank).
 - **Middle row (2 cards)**
   - Pair → those two cards score **0**.
+    - Same rank, **or** at least one card is trump (trump is wild for the pair).
 - **Top card** — no meld possible.
 - **Trump cards** → each trump in your mountain scores **0** (instead of its normal value).
 
@@ -62,12 +63,12 @@ Lowest score wins the round.
 ### Example Scoring
 A pyramid containing:
 - Bottom row: 5♣, 6♦, trump (in order; wild completes 5-6-7) → 0
-- Middle row: K♠, K♥ (pair) → 0
+- Middle row: K♠, trump (wild pair) → 0
 - Top: 5♥ (trump) → 0
 
 Final score: 0.
 
-Note: 6♠, trump, 7♠ is **not** a run — the cards are not in order left to right. Descending (7-6-5) is a valid run.
+Note: 6♠, trump, 7♠ is **not** a run — the cards are not in order left to right. Descending (7-6-5) is a valid run. A middle pair of Q♥ (trump) and 4♣ scores 0 because the trump is wild.
 
 ## Match Format
 
@@ -92,4 +93,4 @@ Note: 6♠, trump, 7♠ is **not** a run — the cards are not in order left to 
 - **Partnership:** Play with partners (2v2).
 
 ## Design Notes
-The 3-2-1 pyramid fits the name Summit. Two cards start face-up. Every card you replace becomes face-up and stays visible to everyone. After drawing you may replace a mountain card or discard the drawn card. Bottom-row runs must be in order left to right (ascending or descending), any suits, and trump is wild. The first player cannot take the opening discard. The round ends when a player has no face-down cards left. Best of 5 is the recommended match length.
+The 3-2-1 pyramid fits the name Summit. Two cards start face-up. Every card you replace becomes face-up and stays visible to everyone. After drawing you may replace a mountain card or discard the drawn card. Bottom-row runs must be in order left to right (ascending or descending), any suits, and trump is wild. Trump is also wild in the middle pair. The first player cannot take the opening discard. The round ends when a player has no face-down cards left. Best of 5 is the recommended match length.
