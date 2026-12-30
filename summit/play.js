@@ -5,6 +5,8 @@ const FACES = new Set(['J','Q','K']);
 
 let state = {};
 let lastSetup = null;
+let turnLock = false;
+let turnToken = 0;
 
 function makeDeck() {
   const d = [];
@@ -116,6 +118,8 @@ document.getElementById('numPlayers').onchange = buildPlayerSelectors;
 buildPlayerSelectors();
 
 function dealRound(n, types, difficulty) {
+  turnLock = false;
+  turnToken++;
   const deck = shuffle(makeDeck());
   const players = [];
   for (let i = 0; i < n; i++) {
@@ -190,13 +194,24 @@ function canTakeDiscard() {
 }
 
 function render() {
-  const { players, deck, discard, trump, current, phase, showAll, endReason, difficulty } = state;
+  const { players, deck, discard, trump, current, phase, showAll, endReason, difficulty, drawn } = state;
   document.getElementById('deckCount').textContent = deck.length;
+
   const disc = discard[discard.length - 1];
   const discEl = document.getElementById('discardPile');
-  discEl.innerHTML = disc ? `${disc.r}${disc.s}` : 'Empty';
+  discEl.textContent = disc ? `${disc.r}${disc.s}` : 'Empty';
   const discWild = disc && isWild(disc, trump);
   discEl.className = 'pile discard' + (discWild ? ' wild' : (disc && disc.s === trump ? ' trump' : ''));
+
+  const heldEl = document.getElementById('heldPile');
+  if (drawn) {
+    heldEl.textContent = `${drawn.r}${drawn.s}`;
+    const heldWild = isWild(drawn, trump);
+    heldEl.className = 'held' + (heldWild ? ' wild' : (drawn.s === trump ? ' trump' : ''));
+  } else {
+    heldEl.textContent = 'Drawn';
+    heldEl.className = 'held empty';
+  }
 
   const mountains = document.getElementById('mountains');
   mountains.innerHTML = '';
@@ -223,7 +238,7 @@ function render() {
         el.innerHTML = cardHTML({...c, idx}, showFace, isTrump, wild);
         const cardEl = el.firstChild;
         if (p.faceUp.has(idx)) cardEl.classList.add('public');
-        if (!showAll && pi === current && !p.isComputer) {
+        if (!showAll && pi === current && !p.isComputer && !turnLock) {
           if (phase === 'choose') {
             cardEl.onclick = () => chooseStart(idx);
             cardEl.style.cursor = 'pointer';
@@ -240,10 +255,10 @@ function render() {
     mountains.appendChild(area);
   });
 
-  const isHuman = !showAll && players[current] && !players[current].isComputer && phase !== 'choose';
+  const isHuman = !showAll && !turnLock && players[current] && !players[current].isComputer && phase !== 'choose';
   setButton('drawDeck', isHuman && phase === 'draw' && deck.length > 0);
   setButton('drawDiscard', isHuman && phase === 'draw' && canTakeDiscard());
-  setButton('discardDrawn', isHuman && phase === 'replace' && !!state.drawn);
+  setButton('discardDrawn', isHuman && phase === 'replace' && !!drawn);
 
   let status = '';
   if (showAll) {
@@ -261,7 +276,7 @@ function render() {
 function setMessage(msg) { document.getElementById('message').textContent = msg; }
 
 function chooseStart(idx) {
-  if (state.phase !== 'choose') return;
+  if (state.phase !== 'choose' || turnLock) return;
   const p = state.players[state.current];
   if (p.faceUp.has(idx)) {
     p.faceUp.delete(idx);
@@ -290,7 +305,7 @@ function chooseStart(idx) {
 }
 
 function drawFrom(source) {
-  if (state.phase !== 'draw' || state.showAll) return;
+  if (state.phase !== 'draw' || state.showAll || turnLock) return;
   if (source === 'discard' && !canTakeDiscard()) {
     setMessage('First player cannot take the opening discard.');
     return;
@@ -318,20 +333,24 @@ function drawFrom(source) {
 }
 
 function discardDrawn() {
-  if (state.phase !== 'replace' || !state.drawn || state.showAll) return;
+  if (state.phase !== 'replace' || !state.drawn || state.showAll || turnLock) return;
   const card = state.drawn;
   state.discard.push(card);
   state.drawn = null;
   state.phase = 'draw';
+  turnLock = true;
   setMessage(`Discarded ${card.r}${card.s}. Passing turn...`);
   render();
+  const token = ++turnToken;
   setTimeout(() => {
-    if (!state.showAll) advanceTurn();
-  }, 600);
+    if (token !== turnToken || state.showAll) return;
+    turnLock = false;
+    advanceTurn();
+  }, 500);
 }
 
 function replace(idx) {
-  if (state.phase !== 'replace' || !state.drawn || state.showAll) return;
+  if (state.phase !== 'replace' || !state.drawn || state.showAll || turnLock) return;
   const p = state.players[state.current];
   const old = p.mountain[idx];
   p.mountain[idx] = {...state.drawn, idx};
@@ -339,6 +358,7 @@ function replace(idx) {
   p.known.add(idx);
   state.discard.push(old);
   state.drawn = null;
+  turnLock = true;
   render();
 
   const down = [0,1,2,3,4,5].filter(i => !p.faceUp.has(i));
@@ -349,14 +369,22 @@ function replace(idx) {
     state.endReason = `${p.name} flipped their last card`;
     setMessage(`${state.endReason}. Other players get one final turn.`);
     render();
-    setTimeout(() => advanceTurn(), 900);
+    const token = ++turnToken;
+    setTimeout(() => {
+      if (token !== turnToken) return;
+      turnLock = false;
+      advanceTurn();
+    }, 700);
     return;
   }
 
   setMessage(isFinalTurn() ? 'Final turn complete.' : 'Replaced. Passing turn...');
+  const token = ++turnToken;
   setTimeout(() => {
-    if (!state.showAll) advanceTurn();
-  }, 700);
+    if (token !== turnToken || state.showAll) return;
+    turnLock = false;
+    advanceTurn();
+  }, 500);
 }
 
 function bestReplaceScore(p, card, trump) {
@@ -415,6 +443,7 @@ function shouldTakeDiscard(disc, p, trump, difficulty) {
 }
 
 function aiAfterDraw() {
+  if (turnLock || !state.drawn) return;
   const p = state.players[state.current];
   const card = state.drawn;
   const current = scoreMountain(p.mountain, state.trump);
@@ -470,11 +499,12 @@ function advanceTurn() {
 }
 
 function maybeAI() {
-  if (state.showAll) return;
+  if (state.showAll || turnLock) return;
   const p = state.players[state.current];
   if (p.isComputer && state.phase === 'draw') {
+    const token = turnToken;
     setTimeout(() => {
-      if (state.showAll) return;
+      if (token !== turnToken || state.showAll || turnLock) return;
       const disc = state.discard[state.discard.length - 1];
       const canDiscard = canTakeDiscard();
       if (canDiscard && shouldTakeDiscard(disc, p, state.trump, state.difficulty)) {
