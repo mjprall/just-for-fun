@@ -46,7 +46,16 @@ button:disabled { opacity: 0.4; cursor: not-allowed; }
   font-size: 0.85rem; background: #0f172a;
 }
 .pile.discard { border-style: solid; }
+.pile.trump { border-color: var(--accent2); box-shadow: 0 0 8px rgba(245,158,11,0.5); }
 .pile.wild { border-color: var(--wild); box-shadow: 0 0 10px rgba(167,139,250,0.6); }
+.held {
+  width: 80px; height: 112px; border: 2px solid var(--accent); border-radius: 0.5rem;
+  display: flex; align-items: center; justify-content: center; text-align: center;
+  font-size: 1rem; font-weight: 700; background: #0f172a;
+}
+.held.empty { opacity: 0.35; border-style: dashed; font-weight: 500; font-size: 0.75rem; }
+.held.trump { border-color: var(--accent2); box-shadow: 0 0 8px rgba(245,158,11,0.5); }
+.held.wild { border-color: var(--wild); box-shadow: 0 0 10px rgba(167,139,250,0.6); }
 #mountains { display: flex; flex-direction: column; gap: 1.5rem; }
 .player-area { text-align: center; }
 .player-area.active { outline: 2px solid var(--accent); border-radius: 0.75rem; padding: 0.5rem; }
@@ -74,6 +83,7 @@ button:disabled { opacity: 0.4; cursor: not-allowed; }
   color: var(--wild);
 }
 .card.public { border-color: var(--success); }
+.card.trump.public { border-color: var(--accent2); }
 .card.wild.public { border-color: var(--wild); }
 .card.selected { border-color: var(--accent); transform: translateY(-4px); }
 .card.hearts, .card.diams { color: #f87171; }
