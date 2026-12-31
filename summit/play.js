@@ -136,7 +136,8 @@ function dealRound(n, types, difficulty) {
       mountain,
       faceUp,
       known: new Set([...faceUp]),
-      needsChoice: !isComputer
+      needsChoice: !isComputer,
+      finalActionUsed: false
     });
   }
   const trumpCard = deck.pop();
@@ -306,6 +307,8 @@ function chooseStart(idx) {
 
 function drawFrom(source) {
   if (state.phase !== 'draw' || state.showAll || turnLock) return;
+  const p = state.players[state.current];
+  if (state.ended && p.finalActionUsed) return;
   if (source === 'discard' && !canTakeDiscard()) {
     setMessage('First player cannot take the opening discard.');
     return;
@@ -323,7 +326,6 @@ function drawFrom(source) {
   if (state.firstPlayerTurn && state.current === 0) {
     state.firstPlayerTurn = false;
   }
-  const p = state.players[state.current];
   if (p.isComputer) {
     setTimeout(() => aiAfterDraw(), 500);
   } else {
@@ -334,10 +336,13 @@ function drawFrom(source) {
 
 function discardDrawn() {
   if (state.phase !== 'replace' || !state.drawn || state.showAll || turnLock) return;
+  const p = state.players[state.current];
+  if (state.ended && p.finalActionUsed) return;
   const card = state.drawn;
   state.discard.push(card);
   state.drawn = null;
   state.phase = 'draw';
+  if (state.ended) p.finalActionUsed = true;
   turnLock = true;
   setMessage(`Discarded ${card.r}${card.s}. Passing turn...`);
   render();
@@ -352,12 +357,14 @@ function discardDrawn() {
 function replace(idx) {
   if (state.phase !== 'replace' || !state.drawn || state.showAll || turnLock) return;
   const p = state.players[state.current];
+  if (state.ended && p.finalActionUsed) return;
   const old = p.mountain[idx];
   p.mountain[idx] = {...state.drawn, idx};
   p.faceUp.add(idx);
   p.known.add(idx);
   state.discard.push(old);
   state.drawn = null;
+  if (state.ended) p.finalActionUsed = true;
   turnLock = true;
   render();
 
@@ -445,6 +452,7 @@ function shouldTakeDiscard(disc, p, trump, difficulty) {
 function aiAfterDraw() {
   if (turnLock || !state.drawn) return;
   const p = state.players[state.current];
+  if (state.ended && p.finalActionUsed) return;
   const card = state.drawn;
   const current = scoreMountain(p.mountain, state.trump);
   const best = bestReplaceScore(p, card, state.trump);
@@ -501,10 +509,12 @@ function advanceTurn() {
 function maybeAI() {
   if (state.showAll || turnLock) return;
   const p = state.players[state.current];
+  if (state.ended && p.finalActionUsed) return;
   if (p.isComputer && state.phase === 'draw') {
     const token = turnToken;
     setTimeout(() => {
       if (token !== turnToken || state.showAll || turnLock) return;
+      if (state.ended && p.finalActionUsed) return;
       const disc = state.discard[state.discard.length - 1];
       const canDiscard = canTakeDiscard();
       if (canDiscard && shouldTakeDiscard(disc, p, state.trump, state.difficulty)) {
@@ -519,19 +529,24 @@ function maybeAI() {
 }
 
 function finishRound() {
-  state.showAll = true;
-  state.players.forEach(p => {
-    for (let i = 0; i < 6; i++) p.faceUp.add(i);
-  });
-  render();
-  const scores = state.players.map(p => ({ name: p.name, score: scorePlayer(p, state.trump), isComputer: p.isComputer }));
-  scores.sort((a,b) => a.score - b.score);
-  const sb = document.getElementById('scoreboard');
-  sb.innerHTML = scores.map(s => `<div class="score-row"><span>${s.name} ${s.isComputer ? '(AI)' : ''}</span><strong>${s.score}</strong></div>`).join('');
-  const reasonEl = document.getElementById('endReason');
-  if (reasonEl) reasonEl.textContent = state.endReason ? `Ended because: ${state.endReason}` : 'Round complete';
-  document.getElementById('results').classList.remove('hidden');
-  setMessage('Round over. Lowest score wins.');
+  setMessage('Revealing remaining cards for scoring...');
+  const token = ++turnToken;
+  setTimeout(() => {
+    if (token !== turnToken) return;
+    state.showAll = true;
+    state.players.forEach(p => {
+      for (let i = 0; i < 6; i++) p.faceUp.add(i);
+    });
+    render();
+    const scores = state.players.map(p => ({ name: p.name, score: scorePlayer(p, state.trump), isComputer: p.isComputer }));
+    scores.sort((a,b) => a.score - b.score);
+    const sb = document.getElementById('scoreboard');
+    sb.innerHTML = scores.map(s => `<div class="score-row"><span>${s.name} ${s.isComputer ? '(AI)' : ''}</span><strong>${s.score}</strong></div>`).join('');
+    const reasonEl = document.getElementById('endReason');
+    if (reasonEl) reasonEl.textContent = state.endReason ? `Ended because: ${state.endReason}` : 'Round complete';
+    document.getElementById('results').classList.remove('hidden');
+    setMessage('Round over. Remaining cards revealed for scoring. Lowest score wins.');
+  }, 800);
 }
 
 document.getElementById('startBtn').onclick = startGame;
